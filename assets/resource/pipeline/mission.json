@@ -1,0 +1,54 @@
+{
+    "Mis_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Mis_Open",
+            "[JumpBack]Common_GoHome"
+        ]
+    },
+    "Mis_Open": {
+        "recognition": "OCR",
+        "expected": "^任務$",
+        "roi": [
+            1080,
+            590,
+            80,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Mis_ClaimAll"
+        ]
+    },
+    "Mis_ClaimAll": {
+        "recognition": "OCR",
+        "expected": "全部[領领]取",
+        "roi": [
+            1040,
+            540,
+            230,
+            85
+        ],
+        "action": "Click",
+        "post_delay": 2500,
+        "next": [
+            "Mis_RewardClose",
+            "Mis_End"
+        ]
+    },
+    "Mis_RewardClose": {
+        "recognition": "OCR",
+        "expected": "^[關关][閉闭]$",
+        "roi": [
+            490,
+            600,
+            300,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1500
+    },
+    "Mis_End": {}
+}

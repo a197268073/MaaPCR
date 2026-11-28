@@ -1,0 +1,112 @@
+{
+    "Gift_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Gift_Open",
+            "[JumpBack]Common_GoHome"
+        ]
+    },
+    "Gift_Open": {
+        "recognition": "OCR",
+        "expected": "^禮物$",
+        "roi": [
+            1175,
+            590,
+            85,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Gift_UncheckStamina",
+            "Gift_ClaimAll"
+        ]
+    },
+    "Gift_UncheckStamina": {
+        "recognition": "TemplateMatch",
+        "template": "gift/stamina_checked.png",
+        "roi": [
+            430,
+            590,
+            110,
+            90
+        ],
+        "threshold": 0.85,
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "Gift_ClaimAll"
+        ]
+    },
+    "Gift_ClaimAll": {
+        "recognition": "OCR",
+        "expected": "全部領取",
+        "roi": [
+            920,
+            595,
+            310,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Gift_Confirm"
+        ]
+    },
+    "Gift_Confirm": {
+        "recognition": "OCR",
+        "expected": "一次領取完成",
+        "roi": [
+            400,
+            85,
+            480,
+            45
+        ],
+        "action": "Click",
+        "target": [
+            650,
+            600,
+            270,
+            60
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Gift_ResultOK"
+        ]
+    },
+    "Gift_ResultOK": {
+        "recognition": "OCR",
+        "expected": "已經領取",
+        "roi": [
+            480,
+            85,
+            320,
+            45
+        ],
+        "action": "Click",
+        "target": [
+            560,
+            610,
+            160,
+            50
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Gift_Close"
+        ],
+        "timeout": 30000
+    },
+    "Gift_Close": {
+        "recognition": "OCR",
+        "expected": "^取消$",
+        "roi": [
+            640,
+            600,
+            290,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1500
+    }
+}

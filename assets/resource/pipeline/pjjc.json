@@ -1,0 +1,140 @@
+{
+    "Pjjc_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Pjjc_Open",
+            "[JumpBack]Common_GoAdventure"
+        ]
+    },
+    "Pjjc_Open": {
+        "recognition": "OCR",
+        "expected": "公主競技場",
+        "roi": [
+            1050,
+            565,
+            170,
+            45
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Pjjc_DefenseResult",
+            "Pjjc_PickOpponent"
+        ]
+    },
+    "Pjjc_DefenseResult": {
+        "recognition": "OCR",
+        "expected": "防禦結果",
+        "roi": [
+            540,
+            35,
+            200,
+            50
+        ],
+        "action": "Click",
+        "target": [
+            400,
+            610,
+            190,
+            55
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Pjjc_PickOpponent"
+        ]
+    },
+    "Pjjc_PickOpponent": {
+        "recognition": "OCR",
+        "expected": "對戰的對手",
+        "roi": [
+            480,
+            80,
+            200,
+            90
+        ],
+        "action": "Click",
+        "target": [
+            530,
+            180,
+            90,
+            90
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Pjjc_Team"
+        ]
+    },
+    "Pjjc_Team": {
+        "recognition": "OCR",
+        "expected": "隊伍[23]|戰鬥開始",
+        "roi": [
+            1040,
+            565,
+            210,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Pjjc_Result",
+            "Pjjc_Skip",
+            "Pjjc_Team"
+        ],
+        "timeout": 60000
+    },
+    "Pjjc_Skip": {
+        "recognition": "OCR",
+        "expected": "SKIP",
+        "roi": [
+            1150,
+            400,
+            130,
+            100
+        ],
+        "action": "Click",
+        "pre_delay": 500,
+        "post_delay": 2000,
+        "max_hit": 10,
+        "next": [
+            "Pjjc_Result",
+            "Pjjc_Skip"
+        ],
+        "timeout": 180000
+    },
+    "Pjjc_Result": {
+        "recognition": "OCR",
+        "expected": "下一步",
+        "roi": [
+            940,
+            610,
+            310,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Pjjc_Back"
+        ],
+        "timeout": 60000
+    },
+    "Pjjc_Back": {
+        "recognition": "OCR",
+        "expected": "對戰的對手",
+        "roi": [
+            480,
+            80,
+            200,
+            90
+        ],
+        "action": "Click",
+        "target": [
+            0,
+            0,
+            80,
+            60
+        ],
+        "post_delay": 1500,
+        "timeout": 30000
+    }
+}

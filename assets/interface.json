@@ -1,57 +1,31 @@
 {
-    // 本文件主要定义了通用 UI 的行为和显示内容
-    // 可参考文档和示例添加更多您需要的功能
-    // 文档：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
-    // 示例：https://github.com/MaaXYZ/MaaFramework/blob/main/sample/interface.json
+    // 本文件主要定義了通用 UI 的行為和顯示內容
+    // 文件：https://maafw.xyz/docs/3.3-ProjectInterfaceV2
     "interface_version": 2,
-    "name": "MaaXXX",
-    "description": "这是一个使用 MaaFramework 创建的新项目。",
-    "contact": "QQ群: 123456789",
+    "name": "MaaPCR",
+    "description": "超異域公主連結☆Re:Dive（台版）自動化腳本，基於 MaaFramework。",
+    "contact": "https://github.com/a197268073/MaaPCR/issues",
     "license": "MIT",
-    "welcome": "首次使用！欢迎使用 MAA!",
-    // 填写项目地址和版本号可实现自动更新功能
-    "github": "https://github.com/MaaXYZ/MaaPracticeBoilerplate",
+    "welcome": "歡迎使用 MaaPCR！請先在「設定 → 啟動設定」填入模擬器路徑，並確認模擬器解析度為 1280x720。",
+    // 填寫專案位址和版本號可實現自動更新功能
+    "github": "https://github.com/a197268073/MaaPCR",
     "version": "1.0.0",
-    // Mirror酱为第三方分发服务，新项目默认关闭
-    // 若有需要请联系 Mirror酱 开通，直接自行开启是无法使用的
-    // "mirrorchyan_rid": "MaaXXX",
-    // "mirrorchyan_multiplatform": true,
     "controller": [
         {
-            "name": "安卓端",
+            "name": "MuMu 模擬器",
             "type": "Adb",
-            "display_short_side": 720 // 默认缩放分辨率的短边长度
-        },
-        {
-            "name": "桌面端",
-            "type": "Win32",
-            "win32": {
-                "class_regex": ".*",
-                "window_regex": "Visual Studio",
-                // 截图及控制方式，请根据项目实际情况修改
-                // 文档: https://maafw.xyz/docs/2.4-ControlMethods
-                "screencap": "PrintWindow", // 截图方式
-                "mouse": "PostMessageWithCursorPos", // 鼠标控制方式
-                "keyboard": "PostMessageWithCursorPos" // 键盘控制方式
-            }
+            "display_short_side": 720 // 預設縮放解析度的短邊長度
         }
     ],
     "resource": [
         {
-            "name": "官服",
+            "name": "台服",
             "path": [
                 "./resource"
-            ]
-        },
-        {
-            "name": "B 服",
-            "path": [
-                "./resource"
-                // "./resource_bilibili"
             ]
         }
     ],
-    // 可选的 agent 示例
+    // 可選的 agent（需要自訂 Action / Recognition 時再開啟）
     // "agent": {
     //     "child_exec": "python",
     //     "child_args": [
@@ -60,50 +34,45 @@
     // },
     "task": [
         {
-            "name": "普通任务",
-            "entry": "MyTask1"
+            "name": "啟動遊戲到主頁",
+            "entry": "Startup_Entry"
         },
         {
-            "name": "选项任务",
-            "entry": "MyTask2",
-            "option": [
-                "任务选项1"
-            ]
+            "name": "行程表 一鍵執行",
+            "entry": "Sch_Entry"
         },
         {
-            "name": "参数任务",
-            "entry": "MyTask3",
-            "option": [
-                "任务选项1"
-            ],
-            "pipeline_override": {}
+            "name": "戰鬥競技場",
+            "entry": "Arena_Entry"
         },
         {
-            "name": "自定义识别与动作示例",
-            "entry": "FindSmallestNumber"
+            "name": "公主競技場",
+            "entry": "Pjjc_Entry"
+        },
+        {
+            "name": "深域冒險 掃蕩",
+            "entry": "Deep_Entry"
+        },
+        {
+            "name": "探險 返回與 EVENT",
+            "entry": "Exp_Entry"
+        },
+        {
+            "name": "全部強化",
+            "entry": "Enh_Entry"
+        },
+        {
+            "name": "任務 全部領取",
+            "entry": "Mis_Entry"
+        },
+        {
+            "name": "禮物 全部領取",
+            "entry": "Gift_Entry"
+        },
+        {
+            "name": "賽季通行證 領取",
+            "entry": "Pass_Entry"
         }
     ],
-    "option": {
-        "任务选项1": {
-            "type": "select",
-            "cases": [
-                {
-                    "name": "文本1",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本1"
-                        }
-                    }
-                },
-                {
-                    "name": "文本2",
-                    "pipeline_override": {
-                        "OcrTask": {
-                            "text": "文本2"
-                        }
-                    }
-                }
-            ]
-        }
-    }
+    "option": {}
 }

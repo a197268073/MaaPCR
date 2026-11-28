@@ -1,0 +1,51 @@
+{
+    "Enh_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Enh_All",
+            "[JumpBack]Common_GoEnhance"
+        ]
+    },
+    "Enh_All": {
+        "recognition": "OCR",
+        "expected": "全部[強强]化",
+        "roi": [
+            950,
+            550,
+            300,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Enh_OK"
+        ]
+    },
+    "Enh_OK": {
+        "recognition": "OCR",
+        "expected": "^OK$",
+        "roi": [
+            640,
+            595,
+            300,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Enh_Done"
+        ]
+    },
+    "Enh_Done": {
+        "recognition": "OCR",
+        "expected": "全部[強强]化",
+        "roi": [
+            950,
+            550,
+            300,
+            75
+        ],
+        "timeout": 30000
+    }
+}

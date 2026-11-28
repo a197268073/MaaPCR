@@ -1,0 +1,116 @@
+{
+    "Common_GoHome": {
+        "recognition": "OCR",
+        "expected": "主頁",
+        "roi": [
+            60,
+            680,
+            110,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Common_AtHome"
+        ]
+    },
+    "Common_AtHome": {
+        "recognition": "OCR",
+        "expected": "行程表",
+        "roi": [
+            970,
+            590,
+            110,
+            40
+        ],
+        "timeout": 30000
+    },
+    "Common_GoAdventure": {
+        "recognition": "OCR",
+        "expected": "冒險",
+        "roi": [
+            660,
+            680,
+            130,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Common_AtAdventure"
+        ]
+    },
+    "Common_AtAdventure": {
+        "recognition": "OCR",
+        "expected": "戰鬥競技場",
+        "roi": [
+            760,
+            565,
+            170,
+            45
+        ],
+        "timeout": 30000
+    },
+    "Common_GoEnhance": {
+        "recognition": "OCR",
+        "expected": "[強强]化",
+        "roi": [
+            340,
+            650,
+            150,
+            70
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Common_AtEnhance"
+        ]
+    },
+    "Common_AtEnhance": {
+        "recognition": "OCR",
+        "expected": "全部[強强]化",
+        "roi": [
+            950,
+            550,
+            300,
+            75
+        ],
+        "timeout": 30000
+    },
+    "Common_ClanBattlePopup": {
+        "recognition": "OCR",
+        "expected": "戰隊競賽",
+        "roi": [
+            380,
+            95,
+            520,
+            50
+        ],
+        "action": "Click",
+        "target": [
+            380,
+            555,
+            220,
+            45
+        ],
+        "post_delay": 1500
+    },
+    "Common_LimitedShop": {
+        "recognition": "OCR",
+        "expected": "限定商店",
+        "roi": [
+            540,
+            35,
+            240,
+            50
+        ],
+        "action": "Click",
+        "target": [
+            650,
+            600,
+            290,
+            70
+        ],
+        "post_delay": 1500
+    }
+}

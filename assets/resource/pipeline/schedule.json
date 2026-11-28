@@ -1,0 +1,118 @@
+{
+    "Sch_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_Open",
+            "[JumpBack]Common_GoHome"
+        ]
+    },
+    "Sch_Open": {
+        "recognition": "OCR",
+        "expected": "行程表",
+        "roi": [
+            970,
+            590,
+            110,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Sch_RunAll"
+        ]
+    },
+    "Sch_RunAll": {
+        "recognition": "OCR",
+        "expected": "一鍵執行",
+        "roi": [
+            740,
+            600,
+            290,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_RewardClose",
+            "Sch_OK",
+            "Sch_Skipped"
+        ],
+        "timeout": 30000
+    },
+    "Sch_OK": {
+        "recognition": "OCR",
+        "expected": "^OK$",
+        "roi": [
+            480,
+            440,
+            460,
+            260
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_RewardClose",
+            "Sch_OK",
+            "Sch_Skipped"
+        ],
+        "timeout": 60000
+    },
+    "Sch_Skipped": {
+        "recognition": "OCR",
+        "expected": "已跳過",
+        "roi": [
+            490,
+            600,
+            300,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_RewardClose",
+            "Sch_OK",
+            "Sch_Skipped"
+        ],
+        "timeout": 60000
+    },
+    "Sch_RewardClose": {
+        "recognition": "OCR",
+        "expected": "領取獎勵",
+        "roi": [
+            500,
+            30,
+            280,
+            55
+        ],
+        "action": "Click",
+        "target": [
+            500,
+            605,
+            280,
+            65
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Sch_Close"
+        ]
+    },
+    "Sch_Close": {
+        "recognition": "OCR",
+        "expected": "^關閉$",
+        "roi": [
+            255,
+            600,
+            230,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 1500
+    }
+}

@@ -1,0 +1,93 @@
+{
+    "Pass_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Pass_Open",
+            "[JumpBack]Common_GoHome"
+        ]
+    },
+    "Pass_Open": {
+        "recognition": "OCR",
+        "expected": "賽季通行證",
+        "roi": [
+            90,
+            205,
+            180,
+            45
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Pass_ClaimMission"
+        ]
+    },
+    "Pass_ClaimMission": {
+        "recognition": "OCR",
+        "expected": "領取任務獎勵",
+        "roi": [
+            590,
+            545,
+            280,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Pass_Popup",
+            "Pass_ClaimAll"
+        ]
+    },
+    "Pass_ClaimAll": {
+        "recognition": "OCR",
+        "expected": "全部領取",
+        "roi": [
+            980,
+            545,
+            280,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Pass_Popup",
+            "Pass_Back"
+        ]
+    },
+    "Pass_Popup": {
+        "recognition": "OCR",
+        "expected": "^(OK|關閉)$",
+        "roi": [
+            450,
+            580,
+            380,
+            100
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Pass_Popup",
+            "Pass_ClaimAll",
+            "Pass_Back"
+        ]
+    },
+    "Pass_Back": {
+        "recognition": "OCR",
+        "expected": "賽季通行證",
+        "roi": [
+            60,
+            0,
+            220,
+            55
+        ],
+        "action": "Click",
+        "target": [
+            0,
+            0,
+            80,
+            60
+        ],
+        "post_delay": 1500,
+        "timeout": 20000
+    }
+}

@@ -1,0 +1,287 @@
+{
+    "Exp_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Exp_Open",
+            "[JumpBack]Common_GoAdventure"
+        ]
+    },
+    "Exp_Open": {
+        "recognition": "OCR",
+        "expected": "探險",
+        "roi": [
+            940,
+            235,
+            90,
+            45
+        ],
+        "action": "Click",
+        "post_delay": 4000,
+        "next": [
+            "Exp_ConfirmReturn",
+            "Exp_Event",
+            "Exp_Special",
+            "Exp_End"
+        ]
+    },
+    "Exp_ConfirmReturn": {
+        "recognition": "OCR",
+        "expected": "確認全部返回",
+        "roi": [
+            640,
+            595,
+            300,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 60000
+    },
+    "Exp_Skipped": {
+        "recognition": "OCR",
+        "expected": "已跳過",
+        "roi": [
+            940,
+            615,
+            310,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 60000
+    },
+    "Exp_Again": {
+        "recognition": "OCR",
+        "expected": "^再次出發$",
+        "roi": [
+            940,
+            615,
+            310,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 60000
+    },
+    "Exp_Depart": {
+        "recognition": "OCR",
+        "expected": "^出發$",
+        "roi": [
+            910,
+            580,
+            290,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 60000
+    },
+    "Exp_AddOK": {
+        "recognition": "OCR",
+        "expected": "^OK$",
+        "roi": [
+            480,
+            540,
+            320,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 60000
+    },
+    "Exp_ListClose": {
+        "recognition": "OCR",
+        "expected": "^關閉$",
+        "roi": [
+            560,
+            595,
+            240,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Exp_Event",
+            "Exp_Special",
+            "Exp_End"
+        ],
+        "timeout": 30000
+    },
+    "Exp_Event": {
+        "recognition": "OCR",
+        "expected": "EVENT",
+        "roi": [
+            1170,
+            220,
+            110,
+            110
+        ],
+        "action": "Click",
+        "max_hit": 7,
+        "post_delay": 2000,
+        "next": [
+            "Exp_EventCenter"
+        ]
+    },
+    "Exp_EventCenter": {
+        "action": "Click",
+        "target": [
+            600,
+            320,
+            80,
+            80
+        ],
+        "pre_delay": 1000,
+        "post_delay": 1500,
+        "next": [
+            "Exp_EventSkip",
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor",
+            "Exp_EventItem"
+        ],
+        "timeout": 60000
+    },
+    "Exp_EventSkip": {
+        "recognition": "TemplateMatch",
+        "template": "common/skip.png",
+        "roi": [
+            880,
+            0,
+            400,
+            200
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Exp_EventItem",
+            "Exp_Event",
+            "Exp_Special",
+            "Exp_End"
+        ],
+        "timeout": 30000
+    },
+    "Exp_EventItem": {
+        "recognition": "OCR",
+        "expected": "獲得",
+        "roi": [
+            450,
+            440,
+            380,
+            90
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Exp_EventItem",
+            "Exp_Event",
+            "Exp_Special",
+            "Exp_End"
+        ],
+        "timeout": 30000
+    },
+    "Exp_Special": {
+        "recognition": "OCR",
+        "expected": "SPECIAL",
+        "roi": [
+            1160,
+            220,
+            120,
+            110
+        ],
+        "action": "Click",
+        "max_hit": 7,
+        "post_delay": 2000,
+        "next": [
+            "Exp_EventCenter"
+        ]
+    },
+    "Exp_SpecialDoor": {
+        "recognition": "OCR",
+        "expected": "成功獎勵",
+        "roi": [
+            500,
+            20,
+            280,
+            55
+        ],
+        "action": "Click",
+        "target": [
+            920,
+            380,
+            130,
+            130
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor"
+        ],
+        "timeout": 30000
+    },
+    "Exp_SpecialForward": {
+        "recognition": "OCR",
+        "expected": "前進",
+        "roi": [
+            900,
+            380,
+            180,
+            110
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Exp_EventItem",
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor",
+            "Exp_EventSkip"
+        ],
+        "timeout": 60000
+    },
+    "Exp_End": {
+        "recognition": "OCR",
+        "expected": "冒險目的地",
+        "roi": [
+            0,
+            565,
+            200,
+            55
+        ],
+        "timeout": 30000
+    }
+}

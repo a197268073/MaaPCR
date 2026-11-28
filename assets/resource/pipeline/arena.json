@@ -1,0 +1,117 @@
+{
+    "Arena_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Arena_Open",
+            "[JumpBack]Common_GoAdventure"
+        ]
+    },
+    "Arena_Open": {
+        "recognition": "OCR",
+        "expected": "戰鬥競技場",
+        "roi": [
+            760,
+            565,
+            170,
+            45
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Arena_PickOpponent"
+        ]
+    },
+    "Arena_PickOpponent": {
+        "recognition": "OCR",
+        "expected": "對戰的對手",
+        "roi": [
+            490,
+            100,
+            240,
+            45
+        ],
+        "action": "Click",
+        "target": [
+            525,
+            180,
+            100,
+            100
+        ],
+        "post_delay": 2000,
+        "next": [
+            "Arena_StartBattle"
+        ]
+    },
+    "Arena_StartBattle": {
+        "recognition": "OCR",
+        "expected": "戰鬥開始",
+        "roi": [
+            1030,
+            570,
+            220,
+            65
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Arena_Result",
+            "Arena_Skip"
+        ],
+        "timeout": 60000
+    },
+    "Arena_Skip": {
+        "recognition": "OCR",
+        "expected": "SKIP",
+        "roi": [
+            1150,
+            400,
+            130,
+            100
+        ],
+        "action": "Click",
+        "pre_delay": 500,
+        "post_delay": 2000,
+        "max_hit": 10,
+        "next": [
+            "Arena_Result",
+            "Arena_Skip"
+        ],
+        "timeout": 180000
+    },
+    "Arena_Result": {
+        "recognition": "OCR",
+        "expected": "下一步",
+        "roi": [
+            940,
+            610,
+            310,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 3000,
+        "next": [
+            "Arena_Back"
+        ],
+        "timeout": 60000
+    },
+    "Arena_Back": {
+        "recognition": "OCR",
+        "expected": "對戰的對手",
+        "roi": [
+            490,
+            100,
+            240,
+            45
+        ],
+        "action": "Click",
+        "target": [
+            0,
+            0,
+            80,
+            60
+        ],
+        "post_delay": 1500,
+        "timeout": 30000
+    }
+}

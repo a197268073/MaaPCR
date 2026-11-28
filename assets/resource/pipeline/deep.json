@@ -1,0 +1,148 @@
+{
+    "Deep_Entry": {
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Deep_Open",
+            "[JumpBack]Common_GoAdventure"
+        ]
+    },
+    "Deep_Open": {
+        "recognition": "OCR",
+        "expected": "深域冒險",
+        "roi": [
+            735,
+            420,
+            130,
+            45
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "next": [
+            "Deep_Sweep"
+        ]
+    },
+    "Deep_Sweep": {
+        "recognition": "OCR",
+        "expected": "掃蕩",
+        "roi": [
+            1170,
+            70,
+            110,
+            90
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Deep_Tab"
+        ]
+    },
+    "Deep_Tab": {
+        "recognition": "OCR",
+        "expected": "^深域$",
+        "roi": [
+            1030,
+            95,
+            120,
+            40
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Deep_SkipAll"
+        ]
+    },
+    "Deep_SkipAll": {
+        "recognition": "OCR",
+        "expected": "全部跳過",
+        "roi": [
+            940,
+            600,
+            290,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Deep_Confirm"
+        ]
+    },
+    "Deep_Confirm": {
+        "recognition": "OCR",
+        "expected": "進行挑戰",
+        "roi": [
+            690,
+            600,
+            220,
+            70
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Deep_Done",
+            "Deep_Skipped",
+            "Deep_CloseList"
+        ],
+        "timeout": 60000
+    },
+    "Deep_Skipped": {
+        "recognition": "OCR",
+        "expected": "已跳過",
+        "roi": [
+            490,
+            600,
+            300,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1000,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Deep_Done",
+            "Deep_Skipped",
+            "Deep_CloseList"
+        ],
+        "timeout": 60000
+    },
+    "Deep_Done": {
+        "recognition": "OCR",
+        "expected": "^OK$",
+        "roi": [
+            490,
+            600,
+            300,
+            80
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Deep_Done",
+            "Deep_Skipped",
+            "Deep_CloseList"
+        ],
+        "timeout": 60000
+    },
+    "Deep_CloseList": {
+        "recognition": "OCR",
+        "expected": "冒險一覽",
+        "roi": [
+            540,
+            35,
+            200,
+            50
+        ],
+        "action": "Click",
+        "target": [
+            650,
+            600,
+            290,
+            70
+        ],
+        "post_delay": 1500
+    }
+}
