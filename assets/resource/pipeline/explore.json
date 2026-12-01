@@ -9,7 +9,7 @@
     },
     "Exp_Open": {
         "recognition": "OCR",
-        "expected": "探險",
+        "expected": "探[險险]",
         "roi": [
             940,
             235,
@@ -22,12 +22,14 @@
             "Exp_ConfirmReturn",
             "Exp_Event",
             "Exp_Special",
-            "Exp_End"
-        ]
+            "Exp_End",
+            "Exp_Open"
+        ],
+        "max_hit": 6
     },
     "Exp_ConfirmReturn": {
         "recognition": "OCR",
-        "expected": "確認全部返回",
+        "expected": "[確确][認认]全部返回",
         "roi": [
             640,
             595,
@@ -41,13 +43,15 @@
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
-            "Exp_ListClose"
+            "Exp_ListClose",
+            "Exp_ConfirmReturn"
         ],
-        "timeout": 60000
+        "timeout": 60000,
+        "max_hit": 6
     },
     "Exp_Skipped": {
         "recognition": "OCR",
-        "expected": "已跳過",
+        "expected": "已跳[過过]",
         "roi": [
             940,
             615,
@@ -67,7 +71,7 @@
     },
     "Exp_Again": {
         "recognition": "OCR",
-        "expected": "^再次出發$",
+        "expected": "^再次出[發发]$",
         "roi": [
             940,
             615,
@@ -87,7 +91,7 @@
     },
     "Exp_Depart": {
         "recognition": "OCR",
-        "expected": "^出發$",
+        "expected": "^出[發发]$",
         "roi": [
             910,
             580,
@@ -127,7 +131,7 @@
     },
     "Exp_ListClose": {
         "recognition": "OCR",
-        "expected": "^關閉$",
+        "expected": "^[關关][閉闭]$",
         "roi": [
             560,
             595,
@@ -139,9 +143,11 @@
         "next": [
             "Exp_Event",
             "Exp_Special",
-            "Exp_End"
+            "Exp_End",
+            "Exp_ListClose"
         ],
-        "timeout": 30000
+        "timeout": 30000,
+        "max_hit": 6
     },
     "Exp_Event": {
         "recognition": "OCR",
@@ -156,7 +162,8 @@
         "max_hit": 7,
         "post_delay": 2000,
         "next": [
-            "Exp_EventCenter"
+            "Exp_EventCenter",
+            "Exp_Event"
         ]
     },
     "Exp_EventCenter": {
@@ -192,13 +199,14 @@
             "Exp_EventItem",
             "Exp_Event",
             "Exp_Special",
-            "Exp_End"
+            "Exp_End",
+            "Exp_EventSkip"
         ],
         "timeout": 30000
     },
     "Exp_EventItem": {
         "recognition": "OCR",
-        "expected": "獲得",
+        "expected": "[獲获]得",
         "roi": [
             450,
             440,
@@ -228,12 +236,13 @@
         "max_hit": 7,
         "post_delay": 2000,
         "next": [
-            "Exp_EventCenter"
+            "Exp_EventCenter",
+            "Exp_Special"
         ]
     },
     "Exp_SpecialDoor": {
         "recognition": "OCR",
-        "expected": "成功獎勵",
+        "expected": "成功[獎奖][勵励]",
         "roi": [
             500,
             20,
@@ -256,7 +265,7 @@
     },
     "Exp_SpecialForward": {
         "recognition": "OCR",
-        "expected": "前進",
+        "expected": "前[進进]",
         "roi": [
             900,
             380,
@@ -275,7 +284,7 @@
     },
     "Exp_End": {
         "recognition": "OCR",
-        "expected": "冒險目的地",
+        "expected": "冒[險险]目的地",
         "roi": [
             0,
             565,

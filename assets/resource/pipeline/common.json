@@ -1,7 +1,7 @@
 {
     "Common_GoHome": {
         "recognition": "OCR",
-        "expected": "主頁",
+        "expected": "主[頁页]",
         "roi": [
             60,
             680,
@@ -11,7 +11,8 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Common_AtHome"
+            "Common_AtHome",
+            "Common_GoHome"
         ]
     },
     "Common_AtHome": {
@@ -27,7 +28,7 @@
     },
     "Common_GoAdventure": {
         "recognition": "OCR",
-        "expected": "冒險",
+        "expected": "冒[險险]",
         "roi": [
             660,
             680,
@@ -37,12 +38,13 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Common_AtAdventure"
+            "Common_AtAdventure",
+            "Common_GoAdventure"
         ]
     },
     "Common_AtAdventure": {
         "recognition": "OCR",
-        "expected": "戰鬥競技場",
+        "expected": "[戰战][鬥斗][競竞]技[場场]",
         "roi": [
             760,
             565,
@@ -63,7 +65,8 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Common_AtEnhance"
+            "Common_AtEnhance",
+            "Common_GoEnhance"
         ]
     },
     "Common_AtEnhance": {
@@ -79,7 +82,7 @@
     },
     "Common_ClanBattlePopup": {
         "recognition": "OCR",
-        "expected": "戰隊競賽",
+        "expected": "[戰战][隊队][競竞][賽赛]",
         "roi": [
             380,
             95,
@@ -93,7 +96,11 @@
             220,
             45
         ],
-        "post_delay": 1500
+        "post_delay": 1500,
+        "next": [
+            "Common_ClanBattlePopup",
+            "Common_End"
+        ]
     },
     "Common_LimitedShop": {
         "recognition": "OCR",
@@ -111,6 +118,11 @@
             290,
             70
         ],
-        "post_delay": 1500
-    }
+        "post_delay": 1500,
+        "next": [
+            "Common_LimitedShop",
+            "Common_End"
+        ]
+    },
+    "Common_End": {}
 }

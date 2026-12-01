@@ -80,7 +80,7 @@
     },
     "Startup_Download": {
         "recognition": "OCR",
-        "expected": "資料下載",
+        "expected": "[資资]料下[載载]",
         "roi": [
             540,
             170,

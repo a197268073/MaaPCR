@@ -9,7 +9,7 @@
     },
     "Gift_Open": {
         "recognition": "OCR",
-        "expected": "^禮物$",
+        "expected": "^[禮礼]物$",
         "roi": [
             1175,
             590,
@@ -20,8 +20,10 @@
         "post_delay": 2000,
         "next": [
             "Gift_UncheckStamina",
-            "Gift_ClaimAll"
-        ]
+            "Gift_ClaimAll",
+            "Gift_Open"
+        ],
+        "max_hit": 6
     },
     "Gift_UncheckStamina": {
         "recognition": "TemplateMatch",
@@ -41,7 +43,7 @@
     },
     "Gift_ClaimAll": {
         "recognition": "OCR",
-        "expected": "全部領取",
+        "expected": "全部[領领]取",
         "roi": [
             920,
             595,
@@ -51,12 +53,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Gift_Confirm"
-        ]
+            "Gift_Confirm",
+            "Gift_ClaimAll"
+        ],
+        "max_hit": 6
     },
     "Gift_Confirm": {
         "recognition": "OCR",
-        "expected": "一次領取完成",
+        "expected": "一次[領领]取完成",
         "roi": [
             400,
             85,
@@ -72,12 +76,14 @@
         ],
         "post_delay": 2000,
         "next": [
-            "Gift_ResultOK"
-        ]
+            "Gift_ResultOK",
+            "Gift_Confirm"
+        ],
+        "max_hit": 6
     },
     "Gift_ResultOK": {
         "recognition": "OCR",
-        "expected": "已經領取",
+        "expected": "已[經经][領领]取",
         "roi": [
             480,
             85,
@@ -93,9 +99,11 @@
         ],
         "post_delay": 1500,
         "next": [
-            "Gift_Close"
+            "Gift_Close",
+            "Gift_ResultOK"
         ],
-        "timeout": 30000
+        "timeout": 30000,
+        "max_hit": 6
     },
     "Gift_Close": {
         "recognition": "OCR",
@@ -107,6 +115,11 @@
             75
         ],
         "action": "Click",
-        "post_delay": 1500
+        "post_delay": 1500,
+        "next": [
+            "Gift_Close",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }

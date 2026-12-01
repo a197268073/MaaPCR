@@ -9,7 +9,7 @@
     },
     "Pjjc_Open": {
         "recognition": "OCR",
-        "expected": "公主競技場",
+        "expected": "公主[競竞]技[場场]",
         "roi": [
             1050,
             565,
@@ -20,12 +20,14 @@
         "post_delay": 2000,
         "next": [
             "Pjjc_DefenseResult",
-            "Pjjc_PickOpponent"
-        ]
+            "Pjjc_PickOpponent",
+            "Pjjc_Open"
+        ],
+        "max_hit": 6
     },
     "Pjjc_DefenseResult": {
         "recognition": "OCR",
-        "expected": "防禦結果",
+        "expected": "防[禦御][結结]果",
         "roi": [
             540,
             35,
@@ -41,12 +43,14 @@
         ],
         "post_delay": 1500,
         "next": [
-            "Pjjc_PickOpponent"
-        ]
+            "Pjjc_PickOpponent",
+            "Pjjc_DefenseResult"
+        ],
+        "max_hit": 6
     },
     "Pjjc_PickOpponent": {
         "recognition": "OCR",
-        "expected": "對戰的對手",
+        "expected": "[對对][戰战]的[對对]手",
         "roi": [
             480,
             80,
@@ -62,12 +66,14 @@
         ],
         "post_delay": 2000,
         "next": [
-            "Pjjc_Team"
-        ]
+            "Pjjc_Team",
+            "Pjjc_PickOpponent"
+        ],
+        "max_hit": 6
     },
     "Pjjc_Team": {
         "recognition": "OCR",
-        "expected": "隊伍[23]|戰鬥開始",
+        "expected": "[隊队]伍[23]|[戰战][鬥斗][開开]始",
         "roi": [
             1040,
             565,
@@ -114,13 +120,15 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
-            "Pjjc_Back"
+            "Pjjc_Back",
+            "Pjjc_Result"
         ],
-        "timeout": 60000
+        "timeout": 60000,
+        "max_hit": 6
     },
     "Pjjc_Back": {
         "recognition": "OCR",
-        "expected": "對戰的對手",
+        "expected": "[對对][戰战]的[對对]手",
         "roi": [
             480,
             80,
@@ -135,6 +143,11 @@
             60
         ],
         "post_delay": 1500,
-        "timeout": 30000
+        "timeout": 30000,
+        "next": [
+            "Pjjc_Back",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }

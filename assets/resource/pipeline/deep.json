@@ -9,7 +9,7 @@
     },
     "Deep_Open": {
         "recognition": "OCR",
-        "expected": "深域冒險",
+        "expected": "深域冒[險险]",
         "roi": [
             735,
             420,
@@ -19,12 +19,14 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
-            "Deep_Sweep"
-        ]
+            "Deep_Sweep",
+            "Deep_Open"
+        ],
+        "max_hit": 6
     },
     "Deep_Sweep": {
         "recognition": "OCR",
-        "expected": "掃蕩",
+        "expected": "[掃扫][蕩荡]",
         "roi": [
             1170,
             70,
@@ -34,8 +36,10 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Deep_Tab"
-        ]
+            "Deep_Tab",
+            "Deep_Sweep"
+        ],
+        "max_hit": 6
     },
     "Deep_Tab": {
         "recognition": "OCR",
@@ -49,12 +53,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Deep_SkipAll"
-        ]
+            "Deep_SkipAll",
+            "Deep_Tab"
+        ],
+        "max_hit": 6
     },
     "Deep_SkipAll": {
         "recognition": "OCR",
-        "expected": "全部跳過",
+        "expected": "全部跳[過过]",
         "roi": [
             940,
             600,
@@ -64,12 +70,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Deep_Confirm"
-        ]
+            "Deep_Confirm",
+            "Deep_SkipAll"
+        ],
+        "max_hit": 6
     },
     "Deep_Confirm": {
         "recognition": "OCR",
-        "expected": "進行挑戰",
+        "expected": "[進进]行挑[戰战]",
         "roi": [
             690,
             600,
@@ -83,13 +91,15 @@
             "[JumpBack]Common_LimitedShop",
             "Deep_Done",
             "Deep_Skipped",
-            "Deep_CloseList"
+            "Deep_CloseList",
+            "Deep_Confirm"
         ],
-        "timeout": 60000
+        "timeout": 60000,
+        "max_hit": 6
     },
     "Deep_Skipped": {
         "recognition": "OCR",
-        "expected": "已跳過",
+        "expected": "已跳[過过]",
         "roi": [
             490,
             600,
@@ -129,7 +139,7 @@
     },
     "Deep_CloseList": {
         "recognition": "OCR",
-        "expected": "冒險一覽",
+        "expected": "冒[險险]一[覽览]",
         "roi": [
             540,
             35,
@@ -143,6 +153,11 @@
             290,
             70
         ],
-        "post_delay": 1500
+        "post_delay": 1500,
+        "next": [
+            "Deep_CloseList",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }

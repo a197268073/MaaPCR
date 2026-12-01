@@ -9,7 +9,7 @@
     },
     "Pass_Open": {
         "recognition": "OCR",
-        "expected": "賽季通行證",
+        "expected": "[賽赛]季通行[證证]",
         "roi": [
             90,
             205,
@@ -19,12 +19,14 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
-            "Pass_ClaimMission"
-        ]
+            "Pass_ClaimMission",
+            "Pass_Open"
+        ],
+        "max_hit": 6
     },
     "Pass_ClaimMission": {
         "recognition": "OCR",
-        "expected": "領取任務獎勵",
+        "expected": "[領领]取任[務务][獎奖][勵励]",
         "roi": [
             590,
             545,
@@ -35,12 +37,14 @@
         "post_delay": 2000,
         "next": [
             "Pass_Popup",
-            "Pass_ClaimAll"
-        ]
+            "Pass_ClaimAll",
+            "Pass_ClaimMission"
+        ],
+        "max_hit": 6
     },
     "Pass_ClaimAll": {
         "recognition": "OCR",
-        "expected": "全部領取",
+        "expected": "全部[領领]取",
         "roi": [
             980,
             545,
@@ -51,12 +55,14 @@
         "post_delay": 2000,
         "next": [
             "Pass_Popup",
-            "Pass_Back"
-        ]
+            "Pass_Back",
+            "Pass_ClaimAll"
+        ],
+        "max_hit": 6
     },
     "Pass_Popup": {
         "recognition": "OCR",
-        "expected": "^(OK|關閉)$",
+        "expected": "^(OK|[關关][閉闭])$",
         "roi": [
             450,
             580,
@@ -73,7 +79,7 @@
     },
     "Pass_Back": {
         "recognition": "OCR",
-        "expected": "賽季通行證",
+        "expected": "[賽赛]季通行[證证]",
         "roi": [
             60,
             0,
@@ -88,6 +94,11 @@
             60
         ],
         "post_delay": 1500,
-        "timeout": 20000
+        "timeout": 20000,
+        "next": [
+            "Pass_Back",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }

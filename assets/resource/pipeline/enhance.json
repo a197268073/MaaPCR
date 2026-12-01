@@ -19,8 +19,10 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Enh_OK"
-        ]
+            "Enh_OK",
+            "Enh_All"
+        ],
+        "max_hit": 6
     },
     "Enh_OK": {
         "recognition": "OCR",
@@ -34,8 +36,10 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
-            "Enh_Done"
-        ]
+            "Enh_Done",
+            "Enh_OK"
+        ],
+        "max_hit": 6
     },
     "Enh_Done": {
         "recognition": "OCR",

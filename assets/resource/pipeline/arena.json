@@ -9,7 +9,7 @@
     },
     "Arena_Open": {
         "recognition": "OCR",
-        "expected": "戰鬥競技場",
+        "expected": "[戰战][鬥斗][競竞]技[場场]",
         "roi": [
             760,
             565,
@@ -19,12 +19,14 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
-            "Arena_PickOpponent"
-        ]
+            "Arena_PickOpponent",
+            "Arena_Open"
+        ],
+        "max_hit": 6
     },
     "Arena_PickOpponent": {
         "recognition": "OCR",
-        "expected": "對戰的對手",
+        "expected": "[對对][戰战]的[對对]手",
         "roi": [
             490,
             100,
@@ -40,12 +42,14 @@
         ],
         "post_delay": 2000,
         "next": [
-            "Arena_StartBattle"
-        ]
+            "Arena_StartBattle",
+            "Arena_PickOpponent"
+        ],
+        "max_hit": 6
     },
     "Arena_StartBattle": {
         "recognition": "OCR",
-        "expected": "戰鬥開始",
+        "expected": "[戰战][鬥斗][開开]始",
         "roi": [
             1030,
             570,
@@ -56,9 +60,11 @@
         "post_delay": 3000,
         "next": [
             "Arena_Result",
-            "Arena_Skip"
+            "Arena_Skip",
+            "Arena_StartBattle"
         ],
-        "timeout": 60000
+        "timeout": 60000,
+        "max_hit": 6
     },
     "Arena_Skip": {
         "recognition": "OCR",
@@ -91,13 +97,15 @@
         "action": "Click",
         "post_delay": 3000,
         "next": [
-            "Arena_Back"
+            "Arena_Back",
+            "Arena_Result"
         ],
-        "timeout": 60000
+        "timeout": 60000,
+        "max_hit": 6
     },
     "Arena_Back": {
         "recognition": "OCR",
-        "expected": "對戰的對手",
+        "expected": "[對对][戰战]的[對对]手",
         "roi": [
             490,
             100,
@@ -112,6 +120,11 @@
             60
         ],
         "post_delay": 1500,
-        "timeout": 30000
+        "timeout": 30000,
+        "next": [
+            "Arena_Back",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }

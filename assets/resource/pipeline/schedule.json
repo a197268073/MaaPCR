@@ -19,12 +19,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
-            "Sch_RunAll"
-        ]
+            "Sch_RunAll",
+            "Sch_Open"
+        ],
+        "max_hit": 6
     },
     "Sch_RunAll": {
         "recognition": "OCR",
-        "expected": "一鍵執行",
+        "expected": "一[鍵键][執执]行",
         "roi": [
             740,
             600,
@@ -38,9 +40,11 @@
             "[JumpBack]Common_LimitedShop",
             "Sch_RewardClose",
             "Sch_OK",
-            "Sch_Skipped"
+            "Sch_Skipped",
+            "Sch_RunAll"
         ],
-        "timeout": 30000
+        "timeout": 30000,
+        "max_hit": 6
     },
     "Sch_OK": {
         "recognition": "OCR",
@@ -64,7 +68,7 @@
     },
     "Sch_Skipped": {
         "recognition": "OCR",
-        "expected": "已跳過",
+        "expected": "已跳[過过]",
         "roi": [
             490,
             600,
@@ -84,7 +88,7 @@
     },
     "Sch_RewardClose": {
         "recognition": "OCR",
-        "expected": "領取獎勵",
+        "expected": "[領领]取[獎奖][勵励]",
         "roi": [
             500,
             30,
@@ -100,12 +104,14 @@
         ],
         "post_delay": 1500,
         "next": [
-            "Sch_Close"
-        ]
+            "Sch_Close",
+            "Sch_RewardClose"
+        ],
+        "max_hit": 6
     },
     "Sch_Close": {
         "recognition": "OCR",
-        "expected": "^關閉$",
+        "expected": "^[關关][閉闭]$",
         "roi": [
             255,
             600,
@@ -113,6 +119,11 @@
             75
         ],
         "action": "Click",
-        "post_delay": 1500
+        "post_delay": 1500,
+        "next": [
+            "Sch_Close",
+            "Common_End"
+        ],
+        "max_hit": 6
     }
 }
