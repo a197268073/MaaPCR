@@ -4,7 +4,9 @@
             "[JumpBack]Common_ClanBattlePopup",
             "[JumpBack]Common_LimitedShop",
             "Deep_Open",
-            "[JumpBack]Common_GoAdventure"
+            "[JumpBack]Common_GoAdventure",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ]
     },
     "Deep_Open": {

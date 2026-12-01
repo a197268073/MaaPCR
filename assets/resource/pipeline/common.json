@@ -1,15 +1,21 @@
 {
     "Common_GoHome": {
         "recognition": "OCR",
-        "expected": "主[頁页]",
+        "expected": "[劇剧]情",
         "roi": [
-            60,
-            680,
+            510,
+            670,
             110,
-            40
+            50
         ],
         "action": "Click",
-        "post_delay": 1500,
+        "target": [
+            85,
+            675,
+            50,
+            30
+        ],
+        "post_delay": 2000,
         "next": [
             "Common_AtHome",
             "Common_GoHome"
@@ -123,6 +129,30 @@
             "Common_LimitedShop",
             "Common_End"
         ]
+    },
+    "Common_ClosePopup": {
+        "recognition": "OCR",
+        "expected": "^([關关][閉闭]|OK|取消)$",
+        "roi": [
+            380,
+            560,
+            520,
+            140
+        ],
+        "action": "Click",
+        "post_delay": 1500
+    },
+    "Common_TapBlank": {
+        "action": "Click",
+        "target": [
+            0,
+            320,
+            20,
+            120
+        ],
+        "pre_wait_freezes": 1500,
+        "post_delay": 1500,
+        "max_hit": 10
     },
     "Common_End": {}
 }

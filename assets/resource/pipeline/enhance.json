@@ -4,7 +4,9 @@
             "[JumpBack]Common_ClanBattlePopup",
             "[JumpBack]Common_LimitedShop",
             "Enh_All",
-            "[JumpBack]Common_GoEnhance"
+            "[JumpBack]Common_GoEnhance",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ]
     },
     "Enh_All": {

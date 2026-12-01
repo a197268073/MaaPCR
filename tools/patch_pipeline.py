@@ -35,6 +35,7 @@ T2S = {
 # 不加點擊重試的節點（切換類、或重複點會出事的）
 NO_RETRY = {
     "Gift_UncheckStamina",   # 勾選框：模板只認打勾狀態，本身就安全，但保守起見不動
+    "Common_ClosePopup",     # 保底關彈窗：由 [JumpBack] 回到入口重新判斷，不需要自己重試
 }
 # 這些前綴的節點會在一次任務裡被正常地多次觸發，不加 max_hit
 NO_MAXHIT_PREFIX = ("Common_", "Exp_Event", "Exp_Special", "Startup_")

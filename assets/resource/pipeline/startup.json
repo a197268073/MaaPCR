@@ -8,7 +8,9 @@
             "Startup_LoginBonus",
             "Startup_Download",
             "Startup_Title",
-            "Startup_AtHome"
+            "Startup_AtHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 180000
     },
@@ -28,7 +30,9 @@
             "Startup_LoginBonus",
             "Startup_Download",
             "Startup_Title",
-            "Startup_AtHome"
+            "Startup_AtHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 180000
     },
@@ -48,7 +52,9 @@
             "Startup_LoginBonus",
             "Startup_Download",
             "Startup_Title",
-            "Startup_AtHome"
+            "Startup_AtHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 180000
     },
@@ -74,7 +80,9 @@
             "Startup_LoginBonus",
             "Startup_Download",
             "Startup_Title",
-            "Startup_AtHome"
+            "Startup_AtHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 180000
     },
@@ -100,7 +108,9 @@
             "Startup_LoginBonus",
             "Startup_Download",
             "Startup_Title",
-            "Startup_AtHome"
+            "Startup_AtHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 180000
     },

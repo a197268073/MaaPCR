@@ -4,7 +4,9 @@
             "[JumpBack]Common_ClanBattlePopup",
             "[JumpBack]Common_LimitedShop",
             "Pass_Open",
-            "[JumpBack]Common_GoHome"
+            "[JumpBack]Common_GoHome",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ]
     },
     "Pass_Open": {
