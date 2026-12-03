@@ -138,6 +138,11 @@ jobs:
           python ./install.py ${{ needs.meta.outputs.tag }} ${{ matrix.os }} ${{ matrix.arch }}
           cd ..
 
+      - name: Rename executable
+        if: matrix.os == 'win'
+        shell: bash
+        run: mv install/MFAAvalonia.exe install/MaaPCR.exe
+
       - uses: actions/upload-artifact@v4
         with:
           name: MaaPCR-${{ matrix.os }}-${{ matrix.arch }}
