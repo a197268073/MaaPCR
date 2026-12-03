@@ -1,3 +1,5 @@
+> ⚠️ 自用專案，不一定會更新，自己玩好玩的。
+
 <!-- markdownlint-disable MD033 MD041 -->
 <p align="center">
   <img alt="LOGO" src="https://cdn.jsdelivr.net/gh/MaaAssistantArknights/design@main/v1/icons/maa-logo_512x512.png" width="256" height="256" />
