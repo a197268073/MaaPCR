@@ -36,17 +36,73 @@
             75
         ],
         "action": "Click",
-        "post_delay": 1000,
+        "post_delay": 0,
+        "rate_limit": 200,
         "next": [
+            "Sch_Nothing",
             "[JumpBack]Common_ClanBattlePopup",
             "[JumpBack]Common_LimitedShop",
             "Sch_RewardClose",
             "Sch_OK",
             "Sch_Skipped",
-            "Sch_RunAll"
+            "Sch_Watch"
         ],
-        "timeout": 30000,
-        "max_hit": 6
+        "timeout": 30000
+    },
+    "Sch_Watch": {
+        "pre_delay": 0,
+        "post_delay": 200,
+        "rate_limit": 200,
+        "max_hit": 15,
+        "next": [
+            "Sch_Nothing",
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_RewardClose",
+            "Sch_OK",
+            "Sch_Skipped",
+            "Sch_Watch",
+            "Sch_RunAllRetry",
+            "Sch_Close"
+        ],
+        "timeout": 30000
+    },
+    "Sch_RunAllRetry": {
+        "recognition": "OCR",
+        "expected": "一[鍵键][執执]行",
+        "roi": [
+            740,
+            600,
+            290,
+            75
+        ],
+        "action": "Click",
+        "post_delay": 2000,
+        "max_hit": 2,
+        "next": [
+            "Sch_Nothing",
+            "[JumpBack]Common_ClanBattlePopup",
+            "[JumpBack]Common_LimitedShop",
+            "Sch_RewardClose",
+            "Sch_OK",
+            "Sch_Skipped",
+            "Sch_RunAllRetry",
+            "Sch_Close"
+        ],
+        "timeout": 30000
+    },
+    "Sch_Nothing": {
+        "recognition": "OCR",
+        "expected": "[沒没]有要[掃扫][蕩荡]",
+        "roi": [
+            500,
+            330,
+            280,
+            55
+        ],
+        "next": [
+            "Sch_Close"
+        ]
     },
     "Sch_OK": {
         "recognition": "OCR",

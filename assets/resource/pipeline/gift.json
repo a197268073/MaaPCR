@@ -11,14 +11,20 @@
     },
     "Gift_Open": {
         "recognition": "OCR",
-        "expected": "^[禮礼]物$",
+        "expected": "行程表",
         "roi": [
-            1175,
+            970,
             590,
-            85,
+            110,
             40
         ],
         "action": "Click",
+        "target": [
+            1190,
+            560,
+            50,
+            40
+        ],
         "post_delay": 2000,
         "next": [
             "Gift_UncheckStamina",
@@ -55,6 +61,7 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
+            "Gift_Limit",
             "Gift_Confirm",
             "Gift_ClaimAll"
         ],
@@ -78,6 +85,7 @@
         ],
         "post_delay": 2000,
         "next": [
+            "Gift_Limit",
             "Gift_ResultOK",
             "Gift_Confirm"
         ],
@@ -101,11 +109,37 @@
         ],
         "post_delay": 1500,
         "next": [
+            "Gift_Limit",
             "Gift_Close",
             "Gift_ResultOK"
         ],
         "timeout": 30000,
         "max_hit": 6
+    },
+    "Gift_Limit": {
+        "recognition": "OCR",
+        "expected": "持有上限",
+        "roi": [
+            540,
+            175,
+            200,
+            45
+        ],
+        "action": "Click",
+        "target": [
+            590,
+            480,
+            100,
+            30
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Gift_Confirm",
+            "Gift_ResultOK",
+            "Gift_Close",
+            "Gift_Limit"
+        ],
+        "max_hit": 3
     },
     "Gift_Close": {
         "recognition": "OCR",

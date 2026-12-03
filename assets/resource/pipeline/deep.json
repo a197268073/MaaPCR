@@ -72,10 +72,34 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
+            "Deep_NoChance",
             "Deep_Confirm",
             "Deep_SkipAll"
         ],
         "max_hit": 6
+    },
+    "Deep_NoChance": {
+        "recognition": "OCR",
+        "expected": "恢[復复]挑[戰战]次[數数]",
+        "roi": [
+            500,
+            30,
+            280,
+            55
+        ],
+        "action": "Click",
+        "target": [
+            440,
+            622,
+            110,
+            30
+        ],
+        "post_delay": 1500,
+        "next": [
+            "Deep_CloseList",
+            "Deep_NoChance"
+        ],
+        "max_hit": 3
     },
     "Deep_Confirm": {
         "recognition": "OCR",
