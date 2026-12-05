@@ -21,32 +21,9 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
-            "Pjjc_DefenseResult",
+            "[JumpBack]Common_DefenseResult",
             "Pjjc_PickOpponent",
             "Pjjc_Open"
-        ],
-        "max_hit": 6
-    },
-    "Pjjc_DefenseResult": {
-        "recognition": "OCR",
-        "expected": "防[禦御][結结]果",
-        "roi": [
-            540,
-            35,
-            200,
-            50
-        ],
-        "action": "Click",
-        "target": [
-            400,
-            610,
-            190,
-            55
-        ],
-        "post_delay": 1500,
-        "next": [
-            "Pjjc_PickOpponent",
-            "Pjjc_DefenseResult"
         ],
         "max_hit": 6
     },

@@ -21,6 +21,7 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "[JumpBack]Common_DefenseResult",
             "Arena_PickOpponent",
             "Arena_Open"
         ],

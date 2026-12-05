@@ -199,12 +199,15 @@
         "post_delay": 2000,
         "next": [
             "Exp_EventItem",
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor",
+            "Exp_EventSkip",
             "Exp_Event",
             "Exp_Special",
             "Exp_End",
-            "Exp_EventSkip"
+            "Exp_SpecialWait"
         ],
-        "timeout": 30000
+        "timeout": 60000
     },
     "Exp_EventItem": {
         "recognition": "OCR",
@@ -219,11 +222,15 @@
         "post_delay": 2000,
         "next": [
             "Exp_EventItem",
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor",
+            "Exp_EventSkip",
             "Exp_Event",
             "Exp_Special",
-            "Exp_End"
+            "Exp_End",
+            "Exp_SpecialWait"
         ],
-        "timeout": 30000
+        "timeout": 60000
     },
     "Exp_Special": {
         "recognition": "OCR",
@@ -285,6 +292,21 @@
             "Exp_Event",
             "Exp_Special",
             "Exp_End",
+            "Exp_SpecialWait"
+        ],
+        "timeout": 60000
+    },
+    "Exp_SpecialWait": {
+        "pre_wait_freezes": 1500,
+        "max_hit": 15,
+        "next": [
+            "Exp_EventItem",
+            "Exp_SpecialForward",
+            "Exp_SpecialDoor",
+            "Exp_EventSkip",
+            "Exp_Event",
+            "Exp_Special",
+            "Exp_End",
             "Exp_SpecialTap"
         ],
         "timeout": 60000
@@ -297,7 +319,6 @@
             80,
             80
         ],
-        "pre_wait_freezes": 1500,
         "post_delay": 1500,
         "max_hit": 15,
         "next": [
@@ -308,7 +329,7 @@
             "Exp_Event",
             "Exp_Special",
             "Exp_End",
-            "Exp_SpecialTap"
+            "Exp_SpecialWait"
         ],
         "timeout": 60000
     },
