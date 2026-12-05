@@ -127,6 +127,7 @@
         "next": [
             "Startup_Notice",
             "Startup_LoginBonus",
+            "[JumpBack]Common_ClosePopup",
             "Startup_Done"
         ]
     },

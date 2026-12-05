@@ -66,7 +66,8 @@
             "Pjjc_Skip",
             "Pjjc_Team"
         ],
-        "timeout": 60000
+        "timeout": 600000,
+        "rate_limit": 2000
     },
     "Pjjc_Skip": {
         "recognition": "OCR",
@@ -85,7 +86,8 @@
             "Pjjc_Result",
             "Pjjc_Skip"
         ],
-        "timeout": 180000
+        "timeout": 120000,
+        "rate_limit": 2000
     },
     "Pjjc_Result": {
         "recognition": "OCR",

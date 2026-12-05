@@ -66,8 +66,9 @@
             "Arena_Skip",
             "Arena_StartBattle"
         ],
-        "timeout": 60000,
-        "max_hit": 6
+        "timeout": 300000,
+        "max_hit": 6,
+        "rate_limit": 2000
     },
     "Arena_Skip": {
         "recognition": "OCR",
@@ -86,7 +87,8 @@
             "Arena_Result",
             "Arena_Skip"
         ],
-        "timeout": 180000
+        "timeout": 120000,
+        "rate_limit": 2000
     },
     "Arena_Result": {
         "recognition": "OCR",

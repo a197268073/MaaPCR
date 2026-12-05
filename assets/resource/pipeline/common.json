@@ -134,10 +134,10 @@
         "recognition": "OCR",
         "expected": "^([關关][閉闭]|OK|取消)$",
         "roi": [
-            380,
-            560,
-            520,
-            140
+            330,
+            440,
+            620,
+            260
         ],
         "action": "Click",
         "post_delay": 1500
