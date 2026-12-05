@@ -131,6 +131,12 @@ def install_chores():
         working_dir / "LICENSE",
         install_path,
     )
+    # MFA 會讀 Assets/logo.ico 當視窗與工作列圖示
+    (install_path / "Assets").mkdir(parents=True, exist_ok=True)
+    shutil.copy2(
+        working_dir / "assets" / "logo.ico",
+        install_path / "Assets" / "logo.ico",
+    )
 
 
 def install_agent():

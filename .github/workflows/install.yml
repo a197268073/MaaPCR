@@ -148,6 +148,35 @@ jobs:
           name: MaaPCR-${{ matrix.os }}-${{ matrix.arch }}
           path: "install"
 
+  # 把 MaaPCR.exe 的檔案圖示換成 assets/logo.ico（改 PE 資源需要 Windows）
+  win-icon:
+    needs: install
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        arch: [aarch64, x86_64]
+      fail-fast: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: MaaPCR-win-${{ matrix.arch }}
+          path: install
+
+      - name: Set exe icon
+        shell: pwsh
+        run: |
+          Invoke-WebRequest https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe -OutFile rcedit.exe
+          ./rcedit.exe install/MaaPCR.exe --set-icon assets/logo.ico
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: MaaPCR-win-${{ matrix.arch }}
+          path: install
+          overwrite: true
+
   changelog:
     name: Generate changelog
     needs: meta
@@ -176,7 +205,7 @@ jobs:
 
   release:
     if: ${{ needs.meta.outputs.is_release == 'true' }}
-    needs: [meta, install, changelog]
+    needs: [meta, install, win-icon, changelog]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/download-artifact@v4
