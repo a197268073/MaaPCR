@@ -1,12 +1,12 @@
 [remote.github]
-owner = "MaaXYZ"
-repo = "MaaPracticeBoilerplate"
+owner = "a197268073"
+repo = "MaaPCR"
 #自用时换成自己的仓库owner和repo
 #注意，本地git user需与github一致才能实现成功@
 [changelog]
 # 标题
 header = """
-# 更新日志
+# 更新日誌
 """
 
 body = """
@@ -18,20 +18,12 @@ body = """
     - {% if commit.scope %}*({{ commit.scope }})* {% endif %}\
         {% if commit.breaking %}[**breaking**] {% endif %}\
         {{ commit.message | split(pat="\n") | first | upper_first }} \
-        {% if commit.github.username %} @{{ commit.github.username }}{% else %} {{ commit.author.name }}{% endif %}
-        {%- if commit.footers -%}
-            {%- for footer in commit.footers -%}
-                {%- if footer.token == "Co-authored-by" -%}
-                    {%- set co_author_name = footer.value | split(pat=" <") | first | trim %} @{{ co_author_name }}
-                {%- endif -%}
-            {%- endfor -%}
-        {%- endif %}
 {% endmacro -%}
 
 {% if version %}\
     ## {{ version | trim_start_matches(pat="v") }} ({{ timestamp | date(format="%Y-%m-%d") }})
 {% else %}\
-    ## 未发布
+    ## 未發布
 {% endif %}\
 
 {% for group, commits in commits | group_by(attribute="group") %}
@@ -77,17 +69,20 @@ commit_parsers = [
     { message = ".*\\[skip changelog\\].*", skip = true },
     { body = ".*\\[skip changelog\\].*", skip = true },
     { message = "^feat", group = "<!-- 0 -->✨ 新功能" },
-    { message = "^fix", group = "<!-- 1 -->🐛 Bug修复" },
-    { message = "^docs", group = "<!-- 4 -->📚 文档" },
-    { message = "^perf", group = "<!-- 3 -->🚀 性能优化" },
-    { message = "^refactor", group = "<!-- 2 -->🚜 代码重构" },
-    { message = "^style", group = "<!-- 5 -->🎨 样式" },
-    { message = "^test", group = "<!-- 6 -->🧪 测试" },
-    { message = "^chore\\(deps\\)", group = "📦 依赖更新" },
-    { message = "^chore", group = "<!-- 8 -->🔧 日常维护" },
-    { message = "^ci", group = "<!-- 7 -->⚙️ 持续集成" },
-    { body = ".*security", group = "<!-- 9 -->🔒 安全" },
-    { message = "^revert", group = "<!-- 10 -->◀️ 撤销" },
+    { message = "^fix", group = "<!-- 1 -->🐛 問題修正" },
+    { message = "^docs", group = "<!-- 4 -->📚 文件" },
+    { message = "^perf", group = "<!-- 3 -->🚀 效能最佳化" },
+    { message = "^refactor", group = "<!-- 2 -->🚜 程式重構" },
+    { message = "^style", group = "<!-- 5 -->🎨 樣式" },
+    { message = "^test", group = "<!-- 6 -->🧪 測試" },
+    { message = "^chore\\(deps\\)", group = "📦 相依套件更新" },
+    { message = "^chore", group = "<!-- 8 -->🔧 日常維護" },
+    { message = "^ci", group = "<!-- 7 -->⚙️ 持續整合" },
+    { body = ".*security", group = "<!-- 9 -->🔒 安全性" },
+    { message = "^revert", group = "<!-- 10 -->◀️ 還原" },
+    { message = "^Merge", skip = true },
+    # 沒有 feat:/fix: 前綴的 commit 也列出來，不要被略過
+    { message = ".*", group = "<!-- 11 -->🔄 更新內容" },
 ]
 
 # 忽略这些提交
