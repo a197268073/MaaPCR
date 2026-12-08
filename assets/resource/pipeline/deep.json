@@ -181,9 +181,22 @@
         ],
         "post_delay": 1500,
         "next": [
+            "Deep_Skipped",
+            "Deep_Done",
             "Deep_CloseList",
-            "Common_End"
+            "Deep_Settle"
         ],
         "max_hit": 6
+    },
+    "Deep_Settle": {
+        "pre_wait_freezes": 1500,
+        "post_delay": 1000,
+        "max_hit": 3,
+        "next": [
+            "Deep_Skipped",
+            "Deep_Done",
+            "Deep_CloseList",
+            "Common_End"
+        ]
     }
 }

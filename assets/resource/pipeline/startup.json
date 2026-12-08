@@ -88,20 +88,36 @@
     },
     "Startup_Download": {
         "recognition": "OCR",
-        "expected": "[資资]料下[載载]",
+        "expected": "下[載载]",
         "roi": [
-            540,
-            170,
-            200,
-            55
+            480,
+            160,
+            320,
+            220
+        ],
+        "post_delay": 500,
+        "next": [
+            "Startup_DownloadOK",
+            "Startup_Notice",
+            "Startup_LoginBonus",
+            "Startup_Title",
+            "Startup_AtHome",
+            "Startup_Download",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
+        ],
+        "timeout": 180000
+    },
+    "Startup_DownloadOK": {
+        "recognition": "OCR",
+        "expected": "^OK$",
+        "roi": [
+            330,
+            400,
+            620,
+            220
         ],
         "action": "Click",
-        "target": [
-            660,
-            470,
-            250,
-            55
-        ],
         "post_delay": 3000,
         "next": [
             "Startup_Notice",
@@ -112,6 +128,7 @@
             "[JumpBack]Common_ClosePopup",
             "[JumpBack]Common_TapBlank"
         ],
+        "max_hit": 5,
         "timeout": 180000
     },
     "Startup_AtHome": {
