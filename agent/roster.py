@@ -185,13 +185,20 @@ def read_ue(context: Context, row: dict, notes: list):
     else:
         mcap = re.search(r"(\d{2,3})", cap_text)
         cap = int(mcap.group(1)) if mcap else 0
+        lv = digits(icon).lstrip("0")
         if "MAX" in icon:
             row["專武1"] = "MAX"
             cap = cap or 370
+        elif not cap and not lv:
+            # 有專武但還沒裝備：沒有上限文字，圖示下也沒有 Lv（實測胡桃（聖誕節））
+            row["專武1"] = "未裝備"
         else:
-            row["專武1"] = digits(icon) or "?"
-        if not cap:
-            notes.append(f"專武上限讀取失敗：{cap_text or '空白'}")
+            # 圖示下的 Lv 常多讀到前面的字（330 讀成 7330、30 讀成 530），取不超過上限的最長尾段
+            if cap:
+                lv = next((lv[i:] for i in range(len(lv)) if int(lv[i:]) <= cap), lv)
+            row["專武1"] = lv or "?"
+            if not cap:
+                notes.append(f"專武上限讀取失敗：{cap_text or '空白'}")
     row["專武1上限"] = cap or ""
 
     if color_pixels(img, ROI_UE2_PLUS, *PLUS) > 150:
