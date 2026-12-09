@@ -33,7 +33,7 @@ OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
 # OCR 常把繁體認成簡體，先換回來
 S2T = str.maketrans({
-    "纯": "純", "净": "淨", "记": "記", "忆": "憶", "碎": "碎", "载": "載",
+    "纯": "純", "净": "淨", "浄": "淨", "记": "記", "忆": "憶", "碎": "碎", "载": "載",
     "战": "戰", "斗": "鬥", "装": "裝", "备": "備", "专": "專", "用": "用",
     "（": "（", "(": "（", ")": "）",
 })
@@ -81,6 +81,8 @@ def read_character(context: Context) -> dict:
     code = m.group(1) if m else ""
 
     lv = re.sub(r"\D", "", ocr(context, img, ROI_LV))
+    if len(lv) > 3:  # 等級最多 3 位數，前面多出來的是誤讀（實測 400 讀成 4400）
+        lv = lv[-3:]
     rank = re.sub(r"\D", "", ocr(context, img, ROI_RANK))
 
     note = "" if code else f"碎片名稱讀取失敗：{shard_raw or '空白'}"
