@@ -83,7 +83,8 @@ def read_character(context: Context) -> dict:
 
     lv = re.sub(r"\D", "", ocr(context, img, ROI_LV))
     rank = re.sub(r"\D", "", ocr(context, img, ROI_RANK))
-    name = ocr(context, img, ROI_NAME)
+    # 角色名直接取代號去掉括號的部分；橫幅上的短名字（如「凱留」）OCR 常認錯，只在代號讀不到時才用
+    name = re.sub(r"（.*?）$", "", code) if code else ocr(context, img, ROI_NAME)
 
     note = "" if code else f"碎片名稱讀取失敗：{shard_raw or '空白'}"
     return {"代號": code, "角色名": name, "Lv": lv, "Rank": rank,
