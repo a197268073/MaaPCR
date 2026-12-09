@@ -145,6 +145,8 @@ def install_chores():
 # Windows 版附上免安裝的 Python 和 maafw，使用者不用自己裝 Python 也能跑 agent
 PYTHON_VERSION = "3.12.10"
 MAAFW_PY_VERSION = "5.13.0"  # 要和 install.yml 的 MAAFW_VERSION 一致
+# agent 用到的其他套件（roster.py 用 OpenCV 判斷星星顏色）
+AGENT_PACKAGES = ["opencv-python-headless==5.1.0.95"]
 
 
 def install_python():
@@ -183,6 +185,7 @@ def install_python():
             "--only-binary=:all:",
             "--no-compile",
             f"maafw=={MAAFW_PY_VERSION}",
+            *AGENT_PACKAGES,
         ]
     )
 

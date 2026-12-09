@@ -1,42 +1,70 @@
 """
-角色統計（最小版本）
-在「角色強化」畫面，用右邊的 > 逐一切換角色，讀取：
-  碎片名稱（才能開花分頁，並解析出代號）、Lv、Rank
-寫到 output/角色統計_YYYYMMDD_HHMM.csv（Excel 可直接開）
+角色統計
+在「角色強化」畫面，用右邊的 > 逐一切換角色，輸出兩個 CSV（Excel 可直接開）：
+  output/角色明細_*.csv      每個造型一行
+  output/依角色名彙總_*.csv  同名角色合併（專武2 的純淨碎片可共用）
 
 pipeline 用法：
-  "action": "Custom",
-  "custom_action": "RosterScan",
+  "action": "Custom", "custom_action": "RosterScan",
   "custom_action_param": {"max_count": 20}
 """
 import csv
 import json
 import re
 import time
+import traceback
+from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
+import cv2
+import numpy as np
 from maa.agent.agent_server import AgentServer
-from maa.custom_action import CustomAction
 from maa.context import Context
+from maa.custom_action import CustomAction
 
-# ---------- 座標（1280x720）----------
+# ================= 座標（1280x720）=================
+TAB_TALENT = (933, 101)              # 「才能開花」分頁
+TAB_UE = (1027, 101)                 # 「專用裝備」分頁
+BTN_NEXT = (1235, 360)               # 右邊的 >
+
 ROI_LV = [270, 550, 100, 32]         # 左下 Lv 數值
 ROI_RANK = [370, 515, 110, 30]       # 「RANK 41」
-ROI_SHARD = [640, 150, 420, 45]      # 才能開花：碎片名稱
-TAB_TALENT = (933, 101)              # 「才能開花」分頁
-BTN_NEXT = (1235, 360)               # 右邊的 >
+# 才能開花
+ROI_SHARD_NAME = [640, 150, 420, 45]     # 「凱留的純淨記憶碎片」
+ROI_SHARD_COUNT = [960, 352, 190, 32]    # 「1/120」或「-」
+ROI_STARS = (165, 425, 330, 55)          # 星星那一排
+# 專用裝備（右側面板，預設顯示專武1）
+ROI_UE_TITLE = [640, 150, 420, 45]       # 專武名稱，無專武時是「???」
+ROI_UE_CAP = [1050, 150, 210, 40]        # 「強化Lv上限 290」或「SP」
+ROI_UE_ICON = [880, 295, 120, 35]        # 圖示下方的「Lv290」「LvMAX」
+ROI_UE2_STARS = (388, 172, 104, 22)      # 專武2 格子下方的小星星
+ROI_UE2_PLUS = (425, 125, 55, 55)        # 專武2 未裝備時的黃色加號
+
 WAIT_TAB = 1.0
 WAIT_NEXT = 1.5
-
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
-# OCR 常把繁體認成簡體，先換回來
-S2T = str.maketrans({
-    "纯": "純", "净": "淨", "浄": "淨", "记": "記", "忆": "憶", "碎": "碎", "载": "載",
-    "战": "戰", "斗": "鬥", "装": "裝", "备": "備", "专": "專", "用": "用",
-    "（": "（", "(": "（", ")": "）",
-})
+# ================= 碎片消耗 =================
+SP_COST = 300                         # 專武SP（一般碎片）
+SIX_STAR_COST = 50                    # 升 6★：一般 50 + 自己造型的純淨 50
+UE2_COST = {0: 0, 1: 60, 2: 75, 3: 95, 4: 120, 5: 150}   # 專武2 累計（純淨，同名共用）
+
+
+def ue1_cost(cap: int) -> int:
+    """專武1 依強化上限換算已消耗的一般碎片"""
+    if cap <= 0:
+        return 0
+    if cap <= 130:
+        return 50 + (max(cap, 30) - 30) // 20 * 10
+    if cap <= 230:
+        return 100 + (cap - 130) // 10 * 15
+    return 250 + (min(cap, 370) - 230) // 10 * 5
+
+
+# ================= 工具 =================
+S2T = str.maketrans({"纯": "純", "净": "淨", "浄": "淨", "记": "記", "忆": "憶", "载": "載",
+                     "(": "（", ")": "）", "?": "？"})
 SHARD_RE = re.compile(r"^(.+?)的(純淨)?記憶碎片")
 
 
@@ -45,10 +73,8 @@ def norm(text: str) -> str:
 
 
 def ocr(context: Context, image, roi) -> str:
-    """在 roi 內做 OCR，回傳由左到右串起來的文字"""
     detail = context.run_recognition(
-        "Roster_OCR",
-        image,
+        "Roster_OCR", image,
         {"Roster_OCR": {"recognition": "OCR", "roi": roi, "expected": []}},
     )
     if not detail or not getattr(detail, "all_results", None):
@@ -71,28 +97,144 @@ def stopping(context: Context) -> bool:
     return bool(getattr(context.tasker, "stopping", False))
 
 
-def read_character(context: Context) -> dict:
+def color_runs(img, roi, lo, hi, frac=0.55, min_len=8) -> int:
+    """在 roi 裡依欄位投影，數某個顏色有幾塊（星星會黏在一起，所以不用連通區域）"""
+    x, y, w, h = roi
+    hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+    col = (cv2.inRange(hsv, np.array(lo), np.array(hi)) > 0).sum(0)
+    if col.max() < 10:
+        return 0
+    on = list(col > col.max() * frac) + [False]
+    runs, length = 0, 0
+    for v in on:
+        if v:
+            length += 1
+        else:
+            if length >= min_len:
+                runs += 1
+            length = 0
+    return runs
+
+
+def color_pixels(img, roi, lo, hi) -> int:
+    x, y, w, h = roi
+    hsv = cv2.cvtColor(img[y:y + h, x:x + w], cv2.COLOR_BGR2HSV)
+    return int((cv2.inRange(hsv, np.array(lo), np.array(hi)) > 0).sum())
+
+
+GOLD = ([15, 110, 170], [35, 255, 255])
+PINK = ([150, 60, 180], [178, 255, 255])
+PLUS = ([15, 130, 180], [35, 255, 255])
+
+
+def digits(s: str) -> str:
+    return re.sub(r"\D", "", s)
+
+
+# ================= 讀一個角色 =================
+def read_talent(context: Context, row: dict, notes: list):
     click(context, TAB_TALENT)
     time.sleep(WAIT_TAB)
     img = screencap(context)
 
-    shard_raw = ocr(context, img, ROI_SHARD)
-    m = SHARD_RE.match(shard_raw)
-    code = m.group(1) if m else ""
+    raw = ocr(context, img, ROI_SHARD_NAME)
+    row["碎片名稱原文"] = raw
+    m = SHARD_RE.match(raw)
+    if m:
+        row["代號"] = m.group(1)
+        row["角色名"] = re.sub(r"（.*?）", "", m.group(1))
+    else:
+        notes.append(f"碎片名稱讀取失敗：{raw or '空白'}")
+    pure = bool(m and m.group(2))
 
-    lv = re.sub(r"\D", "", ocr(context, img, ROI_LV))
-    if len(lv) > 3:  # 等級最多 3 位數，前面多出來的是誤讀（實測 400 讀成 4400）
-        lv = lv[-3:]
-    rank = re.sub(r"\D", "", ocr(context, img, ROI_RANK))
+    gold = color_runs(img, ROI_STARS, *GOLD)
+    pink = color_runs(img, ROI_STARS, *PINK)
+    star = 6 if gold >= 5 and (pink > 0 or pure) else gold
+    row["星級"] = star or ""
+    if star == 0:
+        notes.append("星級讀取失敗")
+    if pure and star != 6:
+        notes.append("有純淨碎片但不是6★，星級待確認")
 
-    note = "" if code else f"碎片名稱讀取失敗：{shard_raw or '空白'}"
-    return {"代號": code, "Lv": lv, "Rank": rank,
-            "碎片名稱原文": shard_raw, "備註": note}
+    cnt = ocr(context, img, ROI_SHARD_COUNT)
+    mc = re.search(r"(\d+)/\d+", cnt)
+    if mc:
+        row["持有一般碎片"] = int(mc.group(1))
+        row["碎片來源"] = "才能開花"
+
+    lv = digits(ocr(context, img, ROI_LV))
+    row["Lv"] = lv[-3:] if len(lv) > 3 else lv  # 等級最多 3 位數，實測 400 曾讀成 4400
+    row["Rank"] = digits(ocr(context, img, ROI_RANK))
 
 
+def read_ue(context: Context, row: dict, notes: list):
+    click(context, TAB_UE)
+    time.sleep(WAIT_TAB)
+    img = screencap(context)
+
+    title = ocr(context, img, ROI_UE_TITLE)
+    cap_text = ocr(context, img, ROI_UE_CAP)
+    icon = ocr(context, img, ROI_UE_ICON).upper()
+
+    if re.fullmatch(r"[？]{2,}", title) or not title:
+        row["專武1"] = "無"
+        cap = 0
+    elif "SP" in cap_text.upper() or "SP" in icon:
+        row["專武1"] = "SP"
+        cap = 370
+    else:
+        mcap = re.search(r"(\d{2,3})", cap_text)
+        cap = int(mcap.group(1)) if mcap else 0
+        if "MAX" in icon:
+            row["專武1"] = "MAX"
+            cap = cap or 370
+        else:
+            row["專武1"] = digits(icon) or "?"
+        if not cap:
+            notes.append(f"專武上限讀取失敗：{cap_text or '空白'}")
+    row["專武1上限"] = cap or ""
+
+    if color_pixels(img, ROI_UE2_PLUS, *PLUS) > 150:
+        row["專武2"] = "未裝備"
+        ue2 = 0
+    else:
+        ue2 = color_runs(img, ROI_UE2_STARS, *GOLD, min_len=4)
+        row["專武2"] = ue2 or ""
+    if row["專武1"] == "SP" and row.get("星級") != 6:
+        notes.append("專武SP但不是6★，星級待確認")
+    return cap, min(ue2, 5)
+
+
+def read_character(context: Context) -> dict:
+    row, notes = {}, []
+    try:
+        read_talent(context, row, notes)
+        cap, ue2 = read_ue(context, row, notes)
+        six = row.get("星級") == 6
+        row["已用一般碎片"] = ue1_cost(cap) + (SP_COST if row.get("專武1") == "SP" else 0) \
+            + (SIX_STAR_COST if six else 0)
+        row["專武2已用純淨"] = UE2_COST[ue2]
+        row["6★已用純淨"] = SIX_STAR_COST if six else 0
+    except Exception as e:  # 單一角色出錯不要中斷整個掃描
+        notes.append(f"錯誤：{e}")
+        traceback.print_exc()
+    row["備註"] = "；".join(notes)
+    return row
+
+
+# ================= 主流程 =================
 @AgentServer.custom_action("RosterScan")
 class RosterScan(CustomAction):
-    FIELDS = ["序號", "代號", "Lv", "Rank", "碎片名稱原文", "備註"]
+    FIELDS = ["序號", "代號", "角色名", "星級", "Lv", "Rank", "專武1", "專武1上限", "專武2",
+              "已用一般碎片", "專武2已用純淨", "6★已用純淨", "持有一般碎片", "碎片來源",
+              "碎片名稱原文", "備註"]
+    SUM_FIELDS = ["角色名", "造型數", "代號列表", "專武2已用純淨合計", "6★已用純淨合計",
+                  "已用一般碎片合計"]
+
+    @staticmethod
+    def key(row):
+        return (row.get("代號"), row.get("星級"), row.get("Lv"), row.get("Rank"),
+                row.get("專武1"), row.get("專武2"))
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         try:
@@ -102,51 +244,59 @@ class RosterScan(CustomAction):
         max_count = int(param.get("max_count", 5))
 
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-        path = OUTPUT_DIR / f"角色統計_{datetime.now():%Y%m%d_%H%M%S}.csv"
-        print(f"[Roster] 開始掃描，上限 {max_count} 個，輸出到 {path}")
+        stamp = f"{datetime.now():%Y%m%d_%H%M%S}"
+        detail_path = OUTPUT_DIR / f"角色明細_{stamp}.csv"
+        print(f"[Roster] 開始掃描，上限 {max_count} 個，輸出到 {detail_path}")
 
-        first_key = None
-        prev_key = None
-        # utf-8-sig：讓 Excel 正確顯示中文
-        with open(path, "w", newline="", encoding="utf-8-sig") as f:
-            writer = csv.DictWriter(f, fieldnames=self.FIELDS)
+        rows, first_key, prev_key = [], None, None
+        with open(detail_path, "w", newline="", encoding="utf-8-sig") as f:
+            writer = csv.DictWriter(f, fieldnames=self.FIELDS, extrasaction="ignore")
             writer.writeheader()
-
-            count = 0
-            while count < max_count:
+            while len(rows) < max_count:
                 if stopping(context):
                     print("[Roster] 收到停止指令")
                     break
-
                 row = read_character(context)
-                key = (row["碎片名稱原文"], row["Lv"], row["Rank"])
-
-                # 繞一圈回到第一個角色 → 結束
-                if first_key is not None and key == first_key:
+                k = self.key(row)
+                if first_key is not None and k == first_key:
                     print("[Roster] 已回到第一個角色，掃描完成")
                     break
-                # 和上一個一模一樣 → 可能 > 沒點到，重點一次
-                if key == prev_key:
+                if k == prev_key:  # > 可能沒點到，再試一次
                     click(context, BTN_NEXT)
                     time.sleep(WAIT_NEXT)
                     row = read_character(context)
-                    key = (row["碎片名稱原文"], row["Lv"], row["Rank"])
-                    if key == prev_key:
+                    k = self.key(row)
+                    if k == prev_key:
                         print("[Roster] 切換角色失敗兩次，停止")
                         break
-
-                count += 1
-                row["序號"] = count
+                row["序號"] = len(rows) + 1
+                rows.append(row)
                 writer.writerow(row)
-                f.flush()  # 每筆立刻寫入，中途停止也保得住
-                print(f"[Roster] {count}. {row['代號'] or '?'} Lv{row['Lv']} R{row['Rank']}")
-
-                if first_key is None:
-                    first_key = key
-                prev_key = key
-
+                f.flush()
+                print(f"[Roster] {row['序號']}. {row.get('代號') or '?'} "
+                      f"★{row.get('星級')} 專武1={row.get('專武1')} 專武2={row.get('專武2')}")
+                first_key = first_key or k
+                prev_key = k
                 click(context, BTN_NEXT)
                 time.sleep(WAIT_NEXT)
 
-        print(f"[Roster] 共 {count} 筆，已存到 {path}")
+        self.write_summary(rows, OUTPUT_DIR / f"依角色名彙總_{stamp}.csv")
+        print(f"[Roster] 共 {len(rows)} 筆，已存到 {OUTPUT_DIR}")
         return True
+
+    def write_summary(self, rows, path):
+        groups = defaultdict(list)
+        for r in rows:
+            groups[r.get("角色名") or "（未知）"].append(r)
+        with open(path, "w", newline="", encoding="utf-8-sig") as f:
+            w = csv.DictWriter(f, fieldnames=self.SUM_FIELDS)
+            w.writeheader()
+            for name, rs in groups.items():
+                w.writerow({
+                    "角色名": name,
+                    "造型數": len(rs),
+                    "代號列表": "、".join(r.get("代號") or "?" for r in rs),
+                    "專武2已用純淨合計": sum(r.get("專武2已用純淨", 0) for r in rs),
+                    "6★已用純淨合計": sum(r.get("6★已用純淨", 0) for r in rs),
+                    "已用一般碎片合計": sum(r.get("已用一般碎片", 0) for r in rs),
+                })
