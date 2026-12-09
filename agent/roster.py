@@ -1,7 +1,7 @@
 """
 角色統計（最小版本）
 在「角色強化」畫面，用右邊的 > 逐一切換角色，讀取：
-  代號（才能開花分頁的碎片名稱）、角色名、Lv、Rank
+  碎片名稱（才能開花分頁，並解析出代號）、Lv、Rank
 寫到 output/角色統計_YYYYMMDD_HHMM.csv（Excel 可直接開）
 
 pipeline 用法：
@@ -21,7 +21,6 @@ from maa.custom_action import CustomAction
 from maa.context import Context
 
 # ---------- 座標（1280x720）----------
-ROI_NAME = [230, 95, 200, 40]        # 上方角色名橫幅「凱留」
 ROI_LV = [270, 550, 100, 32]         # 左下 Lv 數值
 ROI_RANK = [370, 515, 110, 30]       # 「RANK 41」
 ROI_SHARD = [640, 150, 420, 45]      # 才能開花：碎片名稱
@@ -83,17 +82,15 @@ def read_character(context: Context) -> dict:
 
     lv = re.sub(r"\D", "", ocr(context, img, ROI_LV))
     rank = re.sub(r"\D", "", ocr(context, img, ROI_RANK))
-    # 角色名直接取代號去掉括號的部分；橫幅上的短名字（如「凱留」）OCR 常認錯，只在代號讀不到時才用
-    name = re.sub(r"（.*?）$", "", code) if code else ocr(context, img, ROI_NAME)
 
     note = "" if code else f"碎片名稱讀取失敗：{shard_raw or '空白'}"
-    return {"代號": code, "角色名": name, "Lv": lv, "Rank": rank,
+    return {"代號": code, "Lv": lv, "Rank": rank,
             "碎片名稱原文": shard_raw, "備註": note}
 
 
 @AgentServer.custom_action("RosterScan")
 class RosterScan(CustomAction):
-    FIELDS = ["序號", "代號", "角色名", "Lv", "Rank", "碎片名稱原文", "備註"]
+    FIELDS = ["序號", "代號", "Lv", "Rank", "碎片名稱原文", "備註"]
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         try:
@@ -120,7 +117,7 @@ class RosterScan(CustomAction):
                     break
 
                 row = read_character(context)
-                key = (row["代號"], row["角色名"], row["Lv"], row["Rank"])
+                key = (row["碎片名稱原文"], row["Lv"], row["Rank"])
 
                 # 繞一圈回到第一個角色 → 結束
                 if first_key is not None and key == first_key:
@@ -131,7 +128,7 @@ class RosterScan(CustomAction):
                     click(context, BTN_NEXT)
                     time.sleep(WAIT_NEXT)
                     row = read_character(context)
-                    key = (row["代號"], row["角色名"], row["Lv"], row["Rank"])
+                    key = (row["碎片名稱原文"], row["Lv"], row["Rank"])
                     if key == prev_key:
                         print("[Roster] 切換角色失敗兩次，停止")
                         break
