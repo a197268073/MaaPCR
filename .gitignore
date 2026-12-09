@@ -452,3 +452,6 @@ tools/ImageCropper/**/*.png
 
 config
 debug
+# 角色統計輸出、打包時附帶的 Python
+output/
+/python/

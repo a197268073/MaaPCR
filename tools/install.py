@@ -1,7 +1,10 @@
 from pathlib import Path
 
 import shutil
+import subprocess
 import sys
+import urllib.request
+import zipfile
 
 try:
     import jsonc
@@ -139,6 +142,59 @@ def install_chores():
     )
 
 
+# Windows 版附上免安裝的 Python 和 maafw，使用者不用自己裝 Python 也能跑 agent
+PYTHON_VERSION = "3.12.10"
+MAAFW_PY_VERSION = "5.13.0"  # 要和 install.yml 的 MAAFW_VERSION 一致
+
+
+def install_python():
+    if os_name != "win":
+        return
+
+    py_arch, pip_platform = {
+        "x86_64": ("amd64", "win_amd64"),
+        "aarch64": ("arm64", "win_arm64"),
+    }[arch]
+    url = (
+        f"https://www.python.org/ftp/python/{PYTHON_VERSION}/"
+        f"python-{PYTHON_VERSION}-embed-{py_arch}.zip"
+    )
+    python_dir = install_path / "python"
+    archive = working_dir / "python-embed.zip"
+    print(f"Downloading {url}")
+    urllib.request.urlretrieve(url, archive)
+    with zipfile.ZipFile(archive) as z:
+        z.extractall(python_dir)
+    archive.unlink()
+
+    # 免安裝版預設不讀 site-packages，要在 ._pth 加上路徑
+    pth = next(python_dir.glob("python*._pth"))
+    lines = pth.read_text(encoding="utf-8").splitlines()
+    lines = ["import site" if l.strip() == "#import site" else l for l in lines]
+    lines.insert(1, "Lib/site-packages")
+    pth.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+    subprocess.check_call(
+        [
+            sys.executable, "-m", "pip", "install",
+            "--target", str(python_dir / "Lib" / "site-packages"),
+            "--platform", pip_platform,
+            "--python-version", ".".join(PYTHON_VERSION.split(".")[:2]),
+            "--only-binary=:all:",
+            "--no-compile",
+            f"maafw=={MAAFW_PY_VERSION}",
+        ]
+    )
+
+    # 讓 MFA 用附帶的 Python 啟動 agent
+    with open(install_path / "interface.json", "r", encoding="utf-8") as f:
+        interface = jsonc.load(f)
+    if "agent" in interface:
+        interface["agent"]["child_exec"] = "./python/python.exe"
+    with open(install_path / "interface.json", "w", encoding="utf-8") as f:
+        jsonc.dump(interface, f, ensure_ascii=False, indent=4)
+
+
 def install_agent():
     shutil.copytree(
         working_dir / "agent",
@@ -152,5 +208,6 @@ if __name__ == "__main__":
     install_resource()
     install_chores()
     install_agent()
+    install_python()
 
     print(f"Install to {install_path} successfully.")

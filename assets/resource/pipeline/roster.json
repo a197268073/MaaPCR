@@ -1,0 +1,13 @@
+{
+    "Roster_Entry": {
+        "recognition": "OCR",
+        "expected": "角色[強强]化",
+        "roi": [80, 20, 200, 50],
+        "timeout": 10000,
+        "action": "Custom",
+        "custom_action": "RosterScan",
+        "custom_action_param": {
+            "max_count": 5
+        }
+    }
+}

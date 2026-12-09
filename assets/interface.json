@@ -26,12 +26,12 @@
         }
     ],
     // 可選的 agent（需要自訂 Action / Recognition 時再開啟）
-    // "agent": {
-    //     "child_exec": "python",
-    //     "child_args": [
-    //         "./agent/main.py"
-    //     ]
-    // },
+    "agent": {
+        "child_exec": "python",
+        "child_args": [
+            "./agent/main.py"
+        ]
+    },
     "task": [
         {
             "name": "啟動遊戲到主頁",
@@ -72,7 +72,24 @@
         {
             "name": "賽季通行證 領取",
             "entry": "Pass_Entry"
+        },
+        {
+            "name": "角色統計（先手動打開第一個角色）",
+            "entry": "Roster_Entry",
+            "option": [
+                "統計數量"
+            ]
         }
     ],
-    "option": {}
+    "option": {
+        "統計數量": {
+            "type": "select",
+            "cases": [
+                { "name": "5（測試）", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 5 } } } },
+                { "name": "20", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 20 } } } },
+                { "name": "50", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 50 } } } },
+                { "name": "全部", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 999 } } } }
+            ]
+        }
+    }
 }
