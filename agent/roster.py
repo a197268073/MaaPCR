@@ -207,8 +207,6 @@ def read_ue(context: Context, row: dict, notes: list):
     else:
         ue2 = color_runs(img, ROI_UE2_STARS, *GOLD, min_len=4)
         row["專武2"] = ue2 or ""
-    if row["專武1"] == "SP" and row.get("星級") != 6:
-        notes.append("專武SP但不是6★，星級待確認")
     return cap, min(ue2, 5)
 
 
