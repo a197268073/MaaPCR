@@ -1,4 +1,8 @@
 import sys
+from pathlib import Path
+
+# 打包附帶的免安裝 Python 不會自動把腳本所在資料夾加進搜尋路徑，手動加上
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from maa.agent.agent_server import AgentServer
 from maa.toolkit import Toolkit
