@@ -41,12 +41,15 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "Exp_ReturnItem",
             "Exp_Again",
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
             "Exp_ListClose",
-            "Exp_ConfirmReturn"
+            "Exp_ConfirmReturn",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 60000,
         "max_hit": 6
@@ -63,11 +66,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
+            "Exp_ReturnItem",
             "Exp_Again",
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
-            "Exp_ListClose"
+            "Exp_ListClose",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 60000
     },
@@ -83,11 +89,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
+            "Exp_ReturnItem",
             "Exp_Again",
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
-            "Exp_ListClose"
+            "Exp_ListClose",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 60000
     },
@@ -103,11 +112,14 @@
         "action": "Click",
         "post_delay": 2000,
         "next": [
+            "Exp_ReturnItem",
             "Exp_Again",
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
-            "Exp_ListClose"
+            "Exp_ListClose",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 60000
     },
@@ -123,11 +135,14 @@
         "action": "Click",
         "post_delay": 1500,
         "next": [
+            "Exp_ReturnItem",
             "Exp_Again",
             "Exp_Skipped",
             "Exp_Depart",
             "Exp_AddOK",
-            "Exp_ListClose"
+            "Exp_ListClose",
+            "[JumpBack]Common_ClosePopup",
+            "[JumpBack]Common_TapBlank"
         ],
         "timeout": 60000
     },
@@ -231,6 +246,27 @@
             "Exp_SpecialWait"
         ],
         "timeout": 60000
+    },
+    "Exp_ReturnItem": {
+        "recognition": "OCR",
+        "expected": "[獲获]得",
+        "roi": [
+            380,
+            400,
+            520,
+            140
+        ],
+        "action": "Click",
+        "post_delay": 1500,
+        "next": [
+            "Exp_ReturnItem",
+            "Exp_Again",
+            "Exp_Skipped",
+            "Exp_Depart",
+            "Exp_AddOK",
+            "Exp_ListClose"
+        ],
+        "timeout": 30000
     },
     "Exp_Special": {
         "recognition": "OCR",
