@@ -132,12 +132,22 @@ def digits(s: str) -> str:
 
 
 # ================= 讀一個角色 =================
-def read_talent(context: Context, row: dict, notes: list):
-    click(context, TAB_TALENT)
+def open_tab(context: Context, tab, roi, ready, tries=8, interval=0.4):
+    """點分頁後等到 roi 的文字符合 ready 才回傳，避免畫面還沒切換就讀到舊內容"""
+    click(context, tab)
     time.sleep(WAIT_TAB)
-    img = screencap(context)
+    for _ in range(tries):
+        img = screencap(context)
+        text = ocr(context, img, roi)
+        if ready(text):
+            return img, text
+        time.sleep(interval)
+    return img, text
 
-    raw = ocr(context, img, ROI_SHARD_NAME)
+
+def read_talent(context: Context, row: dict, notes: list):
+    # 才能開花分頁的標題是「…記憶碎片」
+    img, raw = open_tab(context, TAB_TALENT, ROI_SHARD_NAME, lambda t: bool(SHARD_RE.match(t)))
     row["碎片名稱原文"] = raw
     m = SHARD_RE.match(raw)
     if m:
@@ -168,11 +178,8 @@ def read_talent(context: Context, row: dict, notes: list):
 
 
 def read_ue(context: Context, row: dict, notes: list):
-    click(context, TAB_UE)
-    time.sleep(WAIT_TAB)
-    img = screencap(context)
-
-    title = ocr(context, img, ROI_UE_TITLE)
+    # 專用裝備分頁的標題是專武名稱或「？？？」，還顯示「記憶碎片」代表還沒切過去
+    img, title = open_tab(context, TAB_UE, ROI_UE_TITLE, lambda t: bool(t) and "記憶碎片" not in t)
     cap_text = ocr(context, img, ROI_UE_CAP)
     icon = ocr(context, img, ROI_UE_ICON).upper()
 
@@ -238,8 +245,9 @@ class RosterScan(CustomAction):
 
     @staticmethod
     def key(row):
-        return (row.get("代號"), row.get("星級"), row.get("Lv"), row.get("Rank"),
-                row.get("專武1"), row.get("專武2"))
+        # 代號每個造型唯一；讀不到代號時才用其他欄位組合
+        return row.get("代號") or (row.get("碎片名稱原文"), row.get("星級"), row.get("Lv"),
+                                   row.get("Rank"), row.get("專武1"), row.get("專武2"))
 
     def run(self, context: Context, argv: CustomAction.RunArg) -> bool:
         try:
@@ -263,17 +271,22 @@ class RosterScan(CustomAction):
                     break
                 row = read_character(context)
                 k = self.key(row)
-                if first_key is not None and k == first_key:
-                    print("[Roster] 已回到第一個角色，掃描完成")
-                    break
-                if k == prev_key:  # > 可能沒點到，再試一次
-                    click(context, BTN_NEXT)
+                # 還是上一個角色：先多等一下（換角色有時比較慢），仍然沒換才再按一次 >
+                # 不直接重按，避免畫面只是慢了一點卻被跳過一個角色
+                retry = 0
+                while k == prev_key and retry < 3:
+                    retry += 1
+                    if retry == 3:
+                        click(context, BTN_NEXT)
                     time.sleep(WAIT_NEXT)
                     row = read_character(context)
                     k = self.key(row)
-                    if k == prev_key:
-                        print("[Roster] 切換角色失敗兩次，停止")
-                        break
+                if k == prev_key:
+                    print("[Roster] 切換角色失敗，停止")
+                    break
+                if first_key is not None and k == first_key:
+                    print("[Roster] 已回到第一個角色，掃描完成")
+                    break
                 row["序號"] = len(rows) + 1
                 rows.append(row)
                 writer.writerow(row)
