@@ -1,13 +1,45 @@
 {
     "Roster_Entry": {
+        "timeout": 20000,
+        "next": [
+            "Roster_Scan",
+            "Roster_ListFirst",
+            "Roster_GoList"
+        ]
+    },
+    "Roster_Scan": {
         "recognition": "OCR",
         "expected": "角色[強强]化",
         "roi": [80, 20, 200, 50],
-        "timeout": 10000,
         "action": "Custom",
         "custom_action": "RosterScan",
         "custom_action_param": {
             "max_count": 5
         }
+    },
+    "Roster_ListFirst": {
+        "recognition": "OCR",
+        "expected": "角色一[覽览]",
+        "roi": [60, 10, 230, 60],
+        "action": "Click",
+        "target": [180, 170, 120, 60],
+        "post_delay": 2000,
+        "max_hit": 5,
+        "next": [
+            "Roster_Scan",
+            "Roster_ListFirst"
+        ]
+    },
+    "Roster_GoList": {
+        "recognition": "OCR",
+        "expected": "^角色$",
+        "roi": [190, 665, 140, 55],
+        "action": "Click",
+        "post_delay": 2000,
+        "max_hit": 5,
+        "next": [
+            "Roster_ListFirst",
+            "Roster_GoList"
+        ]
     }
 }

@@ -74,7 +74,7 @@
             "entry": "Pass_Entry"
         },
         {
-            "name": "角色統計（先手動打開第一個角色）",
+            "name": "角色統計",
             "entry": "Roster_Entry",
             "option": [
                 "統計數量"
@@ -85,10 +85,10 @@
         "統計數量": {
             "type": "select",
             "cases": [
-                { "name": "5（測試）", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 5 } } } },
-                { "name": "20", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 20 } } } },
-                { "name": "50", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 50 } } } },
-                { "name": "全部", "pipeline_override": { "Roster_Entry": { "custom_action_param": { "max_count": 999 } } } }
+                { "name": "5（測試）", "pipeline_override": { "Roster_Scan": { "custom_action_param": { "max_count": 5 } } } },
+                { "name": "20", "pipeline_override": { "Roster_Scan": { "custom_action_param": { "max_count": 20 } } } },
+                { "name": "50", "pipeline_override": { "Roster_Scan": { "custom_action_param": { "max_count": 50 } } } },
+                { "name": "全部", "pipeline_override": { "Roster_Scan": { "custom_action_param": { "max_count": 999 } } } }
             ]
         }
     }
