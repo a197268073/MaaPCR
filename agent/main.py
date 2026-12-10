@@ -13,6 +13,7 @@ import my_action
 import my_reco
 import roster
 import shards
+import shard_need
 
 
 def main():

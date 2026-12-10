@@ -83,6 +83,10 @@
         {
             "name": "碎片統計",
             "entry": "Shard_Entry"
+        },
+        {
+            "name": "碎片需求計算（用最新的角色統計和碎片統計）",
+            "entry": "ShardNeed_Entry"
         }
     ],
     "option": {
