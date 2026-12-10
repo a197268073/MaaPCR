@@ -34,11 +34,19 @@ SWIPE_X, SWIPE_FROM, SWIPE_TO = 420, 540, 260
 ROW_H = 140
 
 COUNT_RE = re.compile(r"^[XxＸ×]?(\d+)$")
+# 五欄格子的中心 x（固定），列的 y 才從數量標籤推算
+COLS = [122, 266, 410, 554, 699]
+COL_TOL = 60
 
 
 def grid_cells(context: Context, img):
-    """回傳畫面上完整可見格子的 (點擊座標, 數量)，由上到下、由左到右"""
-    cells = []
+    """回傳畫面上完整可見格子的 (點擊座標, 數量)，由上到下、由左到右。
+    數量標籤是小字，OCR 偶爾會漏讀或黏在一起，所以格子位置不靠標籤：
+    欄位用固定的 x，只要一列有任何一個標籤讀到就知道那一列的 y；
+    標籤沒讀到的格子數量填 None，點開後用說明欄的數量。
+    畫面最後一列只取到最右邊有讀到標籤的那欄（清單最後一列可能沒排滿），
+    反正它下一頁會變成第一列再讀一次。"""
+    labels = []
     for box, text in ocr_boxes(context, img, ROI_GRID):
         m = COUNT_RE.match(text.replace(" ", ""))
         if not m:
@@ -47,16 +55,28 @@ def grid_cells(context: Context, img):
         cx, cy = x + w // 2 + CELL_DX, y + h // 2 + CELL_DY
         if cy - 30 < GRID_TOP:  # 上面被切掉的格子
             continue
-        cells.append(((cx, cy), int(m.group(1))))
-    # 同一列的 y 會差幾個像素，先依 y 分列（差距 < 40 算同一列），列內再依 x 排
-    cells.sort(key=lambda c: c[0][1])
+        col = min(range(len(COLS)), key=lambda i: abs(COLS[i] - cx))
+        if abs(COLS[col] - cx) > COL_TOL:
+            continue
+        labels.append((cy, col, int(m.group(1))))
+    # 同一列的 y 會差幾個像素，依 y 分列（差距 < 40 算同一列）
+    labels.sort()
     rows = []
-    for c in cells:
-        if rows and c[0][1] - rows[-1][0][0][1] < 40:
-            rows[-1].append(c)
+    for lb in labels:
+        if rows and lb[0] - rows[-1][-1][0] < 40:
+            rows[-1].append(lb)
         else:
-            rows.append([c])
-    return [c for row in rows for c in sorted(row, key=lambda c: c[0][0])]
+            rows.append([lb])
+    cells = []
+    for r, row in enumerate(rows):
+        ys = sorted(lb[0] for lb in row)
+        y = ys[len(ys) // 2]
+        found = {}
+        for _, col, c in row:
+            found.setdefault(col, c)
+        last_col = len(COLS) - 1 if r < len(rows) - 1 else max(found)
+        cells += [((COLS[col], y), found.get(col)) for col in range(last_col + 1)]
+    return cells
 
 
 def rows_of(cells):
@@ -95,7 +115,7 @@ def read_detail(context: Context, xy, count, prev_title, tries=8, interval=0.3):
             title = ocr(context, img, ROI_TITLE)
             d = re.sub(r"\D", "", ocr(context, img, ROI_DETAIL_COUNT))
             dcount = int(d) if d else None
-            if SHARD_RE.match(title) and dcount == count and title != prev_title:
+            if SHARD_RE.match(title) and count in (None, dcount) and title != prev_title:
                 return title, dcount, True
         if title != prev_title:
             return title, dcount, True  # 有換，只是數量對不上（格子小字讀錯），交給 pick_count
@@ -126,25 +146,36 @@ def drag(context: Context, y_from, y_to):
     ctrl.post_touch_up().wait()
 
 
-def next_page(context: Context, anchor: str, pos: dict, prev_title):
-    """往上拉兩列。上一頁最後一列的第一格（anchor）應該跑到新一頁的第一列：
-    點新一頁左上角那格，名稱是 anchor 或更前面的碎片就代表有重疊；
+def next_page(context: Context, anchor: str, pos: dict, prev_title, rows=2):
+    """往上拉 rows 列。上一頁最後一列的第一格（anchor）應該跑到新一頁的第一列：
+    點新一頁第一列的格子，名稱是 anchor 或更前面的碎片就代表有重疊；
     是沒看過、或比 anchor 更後面的碎片，就是拉過頭，往回拉一列再確認。
-    不能只比數量，因為常有一整列數量都一樣（例如全是 5）"""
-    drag(context, SWIPE_FROM, SWIPE_TO)
+    不能只比數量，因為常有一整列數量都一樣（例如全是 5）。
+    點了說明欄沒換的格子不能拿來判斷（標題還是上一頁最後一格），改點同一列下一格。
+    回傳 (cells, prev_title, 已經點過的格子 {序號: 結果}, 有沒有往回拉)"""
+    drag(context, SWIPE_FROM, SWIPE_FROM - ROW_H * rows)
     cells = stable_cells(context)
+    backed = False
     for _ in range(3):
         if not cells or anchor not in pos:
-            return cells, prev_title, None
-        first = read_detail(context, cells[0][0], cells[0][1], prev_title)
-        prev_title = first[0]
-        if first[0] in pos and pos[first[0]] <= pos[anchor]:
-            return cells, prev_title, first
+            return cells, prev_title, {}, backed
+        first_row = len(rows_of(cells)[0])
+        pre, probe = {}, None
+        for i in range(first_row):
+            res = read_detail(context, cells[i][0], cells[i][1], prev_title)
+            pre[i + 1] = res
+            prev_title = res[0]
+            if res[2] and SHARD_RE.match(res[0]):
+                probe = res[0]
+                break
+        if probe is None or (probe in pos and pos[probe] <= pos[anchor]):
+            return cells, prev_title, pre, backed
         print("[Shard] 拉過頭，往回拉一列")
         drag(context, SWIPE_TO, SWIPE_TO + ROW_H)
         cells = stable_cells(context)
+        backed = True
     print("[Shard] 警告：找不到跟上一頁重疊的列，可能漏掉碎片")
-    return cells, prev_title, None
+    return cells, prev_title, {}, backed
 
 
 @AgentServer.custom_action("ShardScan")
@@ -161,7 +192,7 @@ class ShardScan(CustomAction):
             with open(path, "w", newline="", encoding="utf-8-sig") as f:
                 writer = csv.DictWriter(f, fieldnames=self.FIELDS)
                 writer.writeheader()
-                cells, first = stable_cells(context), None
+                cells, pre, backed, step = stable_cells(context), {}, False, 2
                 for page in range(200):
                     if stopping(context):
                         print("[Shard] 收到停止指令")
@@ -173,8 +204,8 @@ class ShardScan(CustomAction):
                     for idx, (xy, count) in enumerate(cells, 1):
                         if stopping(context):
                             break
-                        if idx == 1 and first:
-                            title, dcount, changed = first  # 確認重疊時已經點過這一格
+                        if idx in pre:
+                            title, dcount, changed = pre[idx]  # 確認重疊時已經點過這一格
                         else:
                             title, dcount, changed = read_detail(context, xy, count, prev_title)
                         if not changed:
@@ -191,7 +222,10 @@ class ShardScan(CustomAction):
                         notes = []
                         if not m:
                             notes.append(f"名稱讀取失敗：{title or '空白'}")
-                        if dcount is not None and dcount != count:
+                        if count is None:
+                            notes.append("格子數量沒讀到，用說明欄的")
+                            count = dcount if dcount is not None else ""
+                        elif dcount is not None and dcount != count:
                             notes.append(f"格子 {count}／說明欄 {dcount}")
                             count = pick_count(count, dcount)
                         if m:
@@ -212,9 +246,15 @@ class ShardScan(CustomAction):
                         f.flush()
                         print(f"[Shard] {n}. {title} ×{count}")
                     if new == 0:
-                        print("[Shard] 這一頁沒有新的碎片，掃描完成")
-                        break
-                    cells, prev_title, first = next_page(context, anchor, pos, prev_title)
+                        if backed and step == 2:
+                            # 剛往回拉過：這頁全看過是正常的，改成只往上拉一列再看一次
+                            step = 1
+                        else:
+                            print("[Shard] 這一頁沒有新的碎片，掃描完成")
+                            break
+                    else:
+                        step = 2
+                    cells, prev_title, pre, backed = next_page(context, anchor, pos, prev_title, step)
         except Exception:
             traceback.print_exc()
         print(f"[Shard] 共 {n} 筆，已存到 {path}")
