@@ -12,6 +12,7 @@ from maa.toolkit import Toolkit
 import my_action
 import my_reco
 import roster
+import shards
 
 
 def main():

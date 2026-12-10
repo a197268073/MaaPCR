@@ -1,0 +1,55 @@
+{
+    "Shard_Entry": {
+        "timeout": 20000,
+        "next": [
+            "Shard_Scan",
+            "Shard_TabShard",
+            "Shard_OpenItem",
+            "Shard_GoMenu"
+        ]
+    },
+    "Shard_Scan": {
+        "recognition": "OCR",
+        "expected": "的.{0,2}[記记][憶忆]碎片$",
+        "roi": [825, 108, 420, 45],
+        "action": "Custom",
+        "custom_action": "ShardScan"
+    },
+    "Shard_TabShard": {
+        "recognition": "OCR",
+        "expected": "道具一[覽览]",
+        "roi": [80, 15, 180, 55],
+        "action": "Click",
+        "target": [650, 30, 75, 30],
+        "post_delay": 1500,
+        "max_hit": 5,
+        "next": [
+            "Shard_Scan",
+            "Shard_TabShard"
+        ]
+    },
+    "Shard_OpenItem": {
+        "recognition": "OCR",
+        "expected": "^道具$",
+        "roi": [640, 110, 150, 60],
+        "action": "Click",
+        "post_delay": 2000,
+        "max_hit": 5,
+        "next": [
+            "Shard_TabShard",
+            "Shard_OpenItem"
+        ]
+    },
+    "Shard_GoMenu": {
+        "recognition": "OCR",
+        "expected": "^[選选][單单]$",
+        "roi": [1110, 665, 120, 55],
+        "action": "Click",
+        "post_delay": 2000,
+        "max_hit": 5,
+        "next": [
+            "Shard_OpenItem",
+            "Shard_GoMenu"
+        ]
+    }
+}

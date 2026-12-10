@@ -79,6 +79,10 @@
             "option": [
                 "統計數量"
             ]
+        },
+        {
+            "name": "碎片統計",
+            "entry": "Shard_Entry"
         }
     ],
     "option": {

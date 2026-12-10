@@ -72,15 +72,20 @@ def norm(text: str) -> str:
     return text.translate(S2T).replace(" ", "").strip()
 
 
-def ocr(context: Context, image, roi) -> str:
+def ocr_boxes(context: Context, image, roi) -> list:
+    """回傳 roi 裡每段文字的 ([x, y, w, h], 文字)，由上到下、由左到右"""
     detail = context.run_recognition(
         "Roster_OCR", image,
         {"Roster_OCR": {"recognition": "OCR", "roi": roi, "expected": []}},
     )
     if not detail or not getattr(detail, "all_results", None):
-        return ""
+        return []
     parts = sorted(detail.all_results, key=lambda r: (r.box[1] // 15, r.box[0]))
-    return norm("".join(r.text for r in parts))
+    return [(list(r.box), norm(r.text)) for r in parts]
+
+
+def ocr(context: Context, image, roi) -> str:
+    return "".join(text for _, text in ocr_boxes(context, image, roi))
 
 
 def screencap(context: Context):
