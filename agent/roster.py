@@ -1,8 +1,7 @@
 """
 角色統計
-在「角色強化」畫面，用右邊的 > 逐一切換角色，輸出兩個 CSV（Excel 可直接開）：
-  output/角色明細_*.csv      每個造型一行
-  output/依角色名彙總_*.csv  同名角色合併（專武2 的純淨碎片可共用）
+在「角色強化」畫面，用右邊的 > 逐一切換角色，輸出 CSV（Excel 可直接開）：
+  output/角色統計_*.csv  每個角色（造型）一行：星級、Lv、Rank、專武1/專武2 狀態
 
 pipeline 用法：
   "action": "Custom", "custom_action": "RosterScan",
@@ -13,7 +12,6 @@ import json
 import re
 import time
 import traceback
-from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
@@ -45,14 +43,14 @@ WAIT_TAB = 1.0
 WAIT_NEXT = 1.5
 OUTPUT_DIR = Path(__file__).resolve().parent.parent / "output"
 
-# ================= 碎片消耗 =================
+# ================= 碎片消耗（之後算「還需要多少碎片升滿」用）=================
 SP_COST = 300                         # 專武SP（一般碎片）
 SIX_STAR_COST = 50                    # 升 6★：一般 50 + 自己造型的純淨 50
 UE2_COST = {0: 0, 1: 60, 2: 75, 3: 95, 4: 120, 5: 150}   # 專武2 累計（純淨，同名共用）
 
 
 def ue1_cost(cap: int) -> int:
-    """專武1 依強化上限換算已消耗的一般碎片"""
+    """專武1 從無到強化上限 cap 累計需要的一般碎片"""
     if cap <= 0:
         return 0
     if cap <= 130:
@@ -171,7 +169,6 @@ def read_talent(context: Context, row: dict, notes: list):
     mc = re.search(r"(\d+)/\d+", cnt)
     if mc:
         row["持有一般碎片"] = int(mc.group(1))
-        row["碎片來源"] = "才能開花"
 
     lv = digits(ocr(context, img, ROI_LV))
     row["Lv"] = lv[-3:] if len(lv) > 3 else lv  # 等級最多 3 位數，實測 400 曾讀成 4400
@@ -211,23 +208,15 @@ def read_ue(context: Context, row: dict, notes: list):
 
     if color_pixels(img, ROI_UE2_PLUS, *PLUS) > 150:
         row["專武2"] = "未裝備"
-        ue2 = 0
     else:
-        ue2 = color_runs(img, ROI_UE2_STARS, *GOLD, min_len=4)
-        row["專武2"] = ue2 or ""
-    return cap, min(ue2, 5)
+        row["專武2"] = min(color_runs(img, ROI_UE2_STARS, *GOLD, min_len=4), 5) or ""
 
 
 def read_character(context: Context) -> dict:
     row, notes = {}, []
     try:
         read_talent(context, row, notes)
-        cap, ue2 = read_ue(context, row, notes)
-        six = row.get("星級") == 6
-        row["已用一般碎片"] = ue1_cost(cap) + (SP_COST if row.get("專武1") == "SP" else 0) \
-            + (SIX_STAR_COST if six else 0)
-        row["專武2已用純淨"] = UE2_COST[ue2]
-        row["6★已用純淨"] = SIX_STAR_COST if six else 0
+        read_ue(context, row, notes)
     except Exception as e:  # 單一角色出錯不要中斷整個掃描
         notes.append(f"錯誤：{e}")
         traceback.print_exc()
@@ -239,10 +228,7 @@ def read_character(context: Context) -> dict:
 @AgentServer.custom_action("RosterScan")
 class RosterScan(CustomAction):
     FIELDS = ["序號", "代號", "角色名", "星級", "Lv", "Rank", "專武1", "專武1上限", "專武2",
-              "已用一般碎片", "專武2已用純淨", "6★已用純淨", "持有一般碎片", "碎片來源",
-              "碎片名稱原文", "備註"]
-    SUM_FIELDS = ["角色名", "造型數", "代號列表", "專武2已用純淨合計", "6★已用純淨合計",
-                  "已用一般碎片合計"]
+              "持有一般碎片", "碎片名稱原文", "備註"]
 
     @staticmethod
     def key(row):
@@ -259,7 +245,7 @@ class RosterScan(CustomAction):
 
         OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
         stamp = f"{datetime.now():%Y%m%d_%H%M%S}"
-        detail_path = OUTPUT_DIR / f"角色明細_{stamp}.csv"
+        detail_path = OUTPUT_DIR / f"角色統計_{stamp}.csv"
         print(f"[Roster] 開始掃描，上限 {max_count} 個，輸出到 {detail_path}")
 
         rows, first_key, prev_key = [], None, None
@@ -299,23 +285,5 @@ class RosterScan(CustomAction):
                 click(context, BTN_NEXT)
                 time.sleep(WAIT_NEXT)
 
-        self.write_summary(rows, OUTPUT_DIR / f"依角色名彙總_{stamp}.csv")
         print(f"[Roster] 共 {len(rows)} 筆，已存到 {OUTPUT_DIR}")
         return True
-
-    def write_summary(self, rows, path):
-        groups = defaultdict(list)
-        for r in rows:
-            groups[r.get("角色名") or "（未知）"].append(r)
-        with open(path, "w", newline="", encoding="utf-8-sig") as f:
-            w = csv.DictWriter(f, fieldnames=self.SUM_FIELDS)
-            w.writeheader()
-            for name, rs in groups.items():
-                w.writerow({
-                    "角色名": name,
-                    "造型數": len(rs),
-                    "代號列表": "、".join(r.get("代號") or "?" for r in rs),
-                    "專武2已用純淨合計": sum(r.get("專武2已用純淨", 0) for r in rs),
-                    "6★已用純淨合計": sum(r.get("6★已用純淨", 0) for r in rs),
-                    "已用一般碎片合計": sum(r.get("已用一般碎片", 0) for r in rs),
-                })
