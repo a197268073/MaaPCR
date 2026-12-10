@@ -73,6 +73,16 @@ def read_detail(context: Context, xy, count, prev_title, tries=8, interval=0.3):
     return title, dcount
 
 
+def pick_count(grid: int, detail: int) -> int:
+    """格子和說明欄的數量對不上時選一個。
+    說明欄常把前面的「×」讀成 7 或 3（37 讀成 737、1 讀成 31），這時用格子的；
+    其他情況多半是格子的小字讀漏位數（448 讀成 9），用說明欄的。"""
+    g, d = str(grid), str(detail)
+    if len(d) > len(g) and d.endswith(g):
+        return grid
+    return detail
+
+
 def swipe_up(context: Context):
     """用按住→移動→停住→放開的方式捲動，減少慣性造成的多捲"""
     ctrl = context.tasker.controller
@@ -118,8 +128,9 @@ class ShardScan(CustomAction):
                         notes = []
                         if not m:
                             notes.append(f"名稱讀取失敗：{title or '空白'}")
-                        if dcount != count:
-                            notes.append(f"說明欄數量 {dcount}")
+                        if dcount is not None and dcount != count:
+                            notes.append(f"格子 {count}／說明欄 {dcount}")
+                            count = pick_count(count, dcount)
                         if m:
                             seen.add(title)
                             new += 1  # 只算成功讀到名稱的，避免到底後讀失敗的格子讓它一直捲
