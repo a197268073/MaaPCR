@@ -38,6 +38,7 @@ ROI_UE_CAP = [1050, 150, 210, 40]        # 「強化Lv上限 290」或「SP」
 ROI_UE_ICON = [880, 295, 120, 35]        # 圖示下方的「Lv290」「LvMAX」
 ROI_UE2_STARS = (388, 172, 104, 22)      # 專武2 格子下方的小星星
 ROI_UE2_PLUS = (425, 125, 55, 55)        # 專武2 未裝備時的黃色加號
+ROI_SP_BADGE = (1150, 155, 68, 28)       # 右上角 SP 標籤：藍色 = 已升 SP，灰色 = 還沒升
 
 WAIT_TAB = 1.0
 WAIT_NEXT = 1.5
@@ -124,6 +125,8 @@ def color_pixels(img, roi, lo, hi) -> int:
 GOLD = ([15, 110, 170], [35, 255, 255])
 PINK = ([150, 60, 180], [178, 255, 255])
 PLUS = ([15, 130, 180], [35, 255, 255])
+BLUE = ([95, 120, 120], [130, 255, 255])
+GRAY = ([0, 0, 120], [180, 40, 215])
 
 
 def digits(s: str) -> str:
@@ -180,12 +183,17 @@ def read_ue(context: Context, row: dict, notes: list):
     img, title = open_tab(context, TAB_UE, ROI_UE_TITLE, lambda t: bool(t) and "記憶碎片" not in t)
     cap_text = ocr(context, img, ROI_UE_CAP)
     icon = ocr(context, img, ROI_UE_ICON).upper()
+    # 實測藍色標籤約 1000 個藍色像素；灰色標籤約 600 個灰色像素、藍色只有 50 左右
+    sp_done = color_pixels(img, ROI_SP_BADGE, *BLUE) > 400 or "SP" in icon
+    sp_gray = color_pixels(img, ROI_SP_BADGE, *GRAY) > 300
 
     if re.fullmatch(r"[？]{2,}", title) or not title:
         row["專武1"] = "無"
         cap = 0
-    elif "SP" in cap_text.upper() or "SP" in icon:
-        row["專武1"] = "SP"
+    elif sp_done:
+        # 升了 SP 之後不再顯示強化上限，專武1 一定是滿的
+        row["專武1"] = "MAX"
+        row["專武SP"] = "已裝備"
         cap = 370
     else:
         mcap = re.search(r"(\d{2,3})", cap_text)
@@ -205,6 +213,8 @@ def read_ue(context: Context, row: dict, notes: list):
             if not cap:
                 notes.append(f"專武上限讀取失敗：{cap_text or '空白'}")
     row["專武1上限"] = cap or ""
+    if row["專武1"] != "無" and not sp_done:
+        row["專武SP"] = "未裝備" if sp_gray else ""
 
     if color_pixels(img, ROI_UE2_PLUS, *PLUS) > 150:
         row["專武2"] = "未裝備"
@@ -227,7 +237,7 @@ def read_character(context: Context) -> dict:
 # ================= 主流程 =================
 @AgentServer.custom_action("RosterScan")
 class RosterScan(CustomAction):
-    FIELDS = ["序號", "代號", "角色名", "星級", "Lv", "Rank", "專武1", "專武1上限", "專武2",
+    FIELDS = ["序號", "代號", "角色名", "星級", "Lv", "Rank", "專武1", "專武1上限", "專武SP", "專武2",
               "持有一般碎片", "碎片名稱原文", "備註"]
 
     @staticmethod
@@ -279,7 +289,8 @@ class RosterScan(CustomAction):
                 writer.writerow(row)
                 f.flush()
                 print(f"[Roster] {row['序號']}. {row.get('代號') or '?'} "
-                      f"★{row.get('星級')} 專武1={row.get('專武1')} 專武2={row.get('專武2')}")
+                      f"★{row.get('星級')} 專武1={row.get('專武1')} SP={row.get('專武SP') or '-'} "
+                      f"專武2={row.get('專武2')}")
                 first_key = first_key or k
                 prev_key = k
                 click(context, BTN_NEXT)
